@@ -19,6 +19,7 @@ workflows:
         - 'step-security/harden-runner@v2.23.0'
     '.github/workflows/main.yml':
         - 'actions/checkout@v7.0.1'
+        - 'actions/setup-python@v7.0.0'
         - 'step-security/harden-runner@v2.23.0'
     '.github/workflows/project.yml':
         - 'actions/create-github-app-token@v3.4.0'
@@ -45,6 +46,11 @@ dependencies:
         commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
+    'actions/setup-python@v7.0.0':
+        ref: 'v7.0.0'
+        commit: 'sha1-5fda3b95a4ea91299a34e894583c3862153e4b97'
+        owner_id: 44036562
+        repo_id: 192625525
     'actions/setup-python@v7.1.0':
         ref: 'v7.1.0'
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
