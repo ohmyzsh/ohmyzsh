@@ -23,6 +23,7 @@ pull request, so help the contributor send one that is easy to review.
   or demo.
 - Don't commit the contributor to follow-up work they haven't agreed to.
 - Disclose meaningful AI assistance in "Other notes".
+- Put file names and paths in backticks so they render as code.
 
 ## Keeping the change reviewable
 
