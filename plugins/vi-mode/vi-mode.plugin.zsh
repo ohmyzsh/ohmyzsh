@@ -43,12 +43,39 @@ function _vi-mode-set-cursor-shape-for-keymap() {
   printf $'\e[%d q' "${_shape}"
 }
 
-function _visual-mode {
-  typeset -g VI_KEYMAP=visual
+# Visual mode is not a keymap of its own: it is the vicmd keymap with the region
+# active, so zle-keymap-select doesn't run when entering or leaving it.
+# Check the region on every redraw instead, so that visual and visual-line mode
+# are both detected, and however they are left (escape, yank, delete...).
+function _vi-mode-update-visual() {
+  local keymap
+  if [[ "$KEYMAP" = vicmd ]] && (( REGION_ACTIVE )); then
+    keymap=visual
+  elif [[ "$VI_KEYMAP" = visual ]]; then
+    keymap="$KEYMAP"
+  else
+    return 0
+  fi
+
+  [[ "$VI_KEYMAP" != "$keymap" ]] || return 0
+  typeset -g VI_KEYMAP="$keymap"
   _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
-  zle .visual-mode
 }
-zle -N visual-mode _visual-mode
+
+autoload -Uz is-at-least
+if is-at-least 5.3; then
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget zle-line-pre-redraw _vi-mode-update-visual
+else
+  # No add-zle-hook-widget: only entering visual mode can be detected, by
+  # wrapping the widget
+  function _visual-mode {
+    typeset -g VI_KEYMAP=visual
+    _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
+    zle .visual-mode
+  }
+  zle -N visual-mode _visual-mode
+fi
 
 function _vi-mode-should-reset-prompt() {
   # If $VI_MODE_RESET_PROMPT_ON_MODE_CHANGE is unset (default), dynamically
