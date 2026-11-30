@@ -38,11 +38,22 @@ This alias is only available on macOS and Windows:
 The base alias is `ddog` and not `dd`, because `dd` is a standard Unix command. The diagnose alias is `dddiag`
 and not `ddd`, because `ddd` is the GNU DDD debugger.
 
-Usage example to troubleshoot an integration:
+## Root access
+
+The aliases do not include `sudo`. On Linux, and on macOS with a system-wide install, the Agent commands need
+root. Put the Oh My Zsh `_` alias (`sudo`) in front of the alias, for example `_ dds`. The `_` alias is
+defined in [`lib/misc.zsh`](../../lib/misc.zsh).
+
+`_ ddc <check>` runs the check as root. To run the check as the `dd-agent` user, as the
+[Linux documentation](https://docs.datadoghq.com/agent/supported_platforms/linux/#commands) recommends, type
+the full command: `sudo -u dd-agent -- datadog-agent check <check>`. The form `_ -u dd-agent ddc` does not
+work, because zsh expands only the alias that comes immediately after `_`.
+
+Usage example to troubleshoot an integration on Linux:
 
 ```zsh
-ddc nginx      # run the nginx check once and print its metrics
-dds            # make sure that the check shows under "Running Checks"
+_ ddc nginx    # run the nginx check once and print its metrics
+_ dds          # make sure that the check shows under "Running Checks"
 ```
 
 The plugin does not add an alias for `flare`, because a flare sends files from your host to Datadog Support.
@@ -50,19 +61,15 @@ Type the subcommand in full when you want to send one, for example `ddog flare 1
 
 ## Platform notes
 
-- **Linux**: the Agent commands need root, so the aliases run `sudo datadog-agent`. If you are root, `sudo` is
-  not added. `ddc` runs as the `dd-agent` user, with `sudo -u dd-agent -- datadog-agent check`, as the
-  [Linux documentation](https://docs.datadoghq.com/agent/supported_platforms/linux/#commands) recommends. If
-  `sudo` is not installed, the aliases run `datadog-agent` directly.
+- **Linux**: the plugin finds `datadog-agent` in `$PATH`. The Agent commands need root, so use the `_` alias.
+  See [Root access](#root-access).
 - **Windows**: the plugin finds `agent.exe` in `C:\Program Files\Datadog\Datadog Agent\bin`. The Agent
   commands need an elevated shell, so start your terminal with "Run as administrator".
 - **macOS**: the plugin finds `datadog-agent` in `$PATH`, or else uses `/opt/datadog-agent/bin/agent/agent`.
-  With a system-wide install (`/Library/LaunchDaemons/com.datadoghq.agent.plist`), the aliases run
-  `sudo datadog-agent`, as the
-  [macOS documentation](https://docs.datadoghq.com/agent/supported_platforms/osx/#commands) shows. With the
-  older per-user install, the aliases run `datadog-agent` directly.
-- **Other systems**: the aliases run `datadog-agent` directly, without `sudo`. The `ddgui` alias is not
-  defined.
+  With a system-wide install (`/Library/LaunchDaemons/com.datadoghq.agent.plist`), the Agent commands need
+  root, as the [macOS documentation](https://docs.datadoghq.com/agent/supported_platforms/osx/#commands)
+  shows. Use the `_` alias. The older per-user install does not need root.
+- **Other systems**: the `ddgui` alias is not defined.
 
 The plugin does not add aliases that start, stop, or restart the Agent service. On Linux (`systemctl`,
 `service`) and macOS (`launchctl`), use the service manager. You can use the [`systemd` plugin](../systemd) on

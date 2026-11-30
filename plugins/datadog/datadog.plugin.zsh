@@ -25,22 +25,12 @@
 
   [[ -n "$agent_bin" ]] || return 0
 
-  local agent="${(q-)agent_bin}" check_agent="${(q-)agent_bin}"
-
-  # On Linux, the Agent commands need root, and checks must run as the dd-agent user.
-  # On macOS, the system-wide install (LaunchDaemon) needs root, and the per-user install does not.
-  # On Windows, run the shell as Administrator instead.
-  if [[ "$OSTYPE" == linux* ]] && (( $+commands[sudo] )); then
-    (( EUID == 0 )) || agent="sudo $agent"
-    check_agent="sudo -u dd-agent -- $check_agent"
-  elif [[ "$OSTYPE" == darwin* && -f /Library/LaunchDaemons/com.datadoghq.agent.plist ]] \
-    && (( EUID != 0 && $+commands[sudo] )); then
-    agent="sudo $agent"
-    check_agent="sudo $check_agent"
-  fi
+  # The aliases do not use sudo. Where the Agent needs root, use the Oh My Zsh `_` alias,
+  # for example `_ dds`. On Windows, run the shell as Administrator.
+  local agent="${(q-)agent_bin}"
 
   alias ddog="$agent"
-  alias ddc="$check_agent check"
+  alias ddc="$agent check"
   alias ddcc="$agent configcheck"
   alias ddcfg="$agent config"
   alias dddiag="$agent diagnose"
