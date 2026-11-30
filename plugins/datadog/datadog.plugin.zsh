@@ -5,7 +5,7 @@
   local agent_bin agent_path
 
   # Find the Agent binary: user override, then $PATH, then the default install location
-  if [[ -n "$ZSH_DATADOG_AGENT_BINARY" ]]; then
+  if [[ -n "${ZSH_DATADOG_AGENT_BINARY-}" ]]; then
     agent_bin="$ZSH_DATADOG_AGENT_BINARY"
   elif (( $+commands[datadog-agent] )); then
     agent_bin=datadog-agent
@@ -13,7 +13,7 @@
     agent_bin=/opt/datadog-agent/bin/agent/agent
   elif [[ "$OSTYPE" == (cygwin|msys)* ]]; then
     for agent_path in \
-      "$(cygpath -u "$ProgramW6432" 2>/dev/null)/Datadog/Datadog Agent/bin/agent.exe" \
+      "$(cygpath -u "${ProgramW6432-}" 2>/dev/null)/Datadog/Datadog Agent/bin/agent.exe" \
       "/c/Program Files/Datadog/Datadog Agent/bin/agent.exe" \
       "/cygdrive/c/Program Files/Datadog/Datadog Agent/bin/agent.exe"; do
       if [[ -f "$agent_path" ]]; then
