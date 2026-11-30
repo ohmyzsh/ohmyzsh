@@ -38,10 +38,6 @@ plugins=(... macos)
 | `music`       | Control Apple Music. Use `music -h` for usage details          |
 | `spotify`     | Control Spotify and search by artist, album, track…            |
 | `lpm`         | Toggle Low Power Mode. Use `lpm on\|off\|status` (macOS 12.0+) |
-| `lpm-on`      | Enable Low Power Mode (macOS 12.0+)                            |
-| `lpm-off`     | Disable Low Power Mode (macOS 12.0+)                           |
-| `lpm-status`  | Check the current Low Power Mode status (macOS 12.0+)          |
-| `lpm-toggle`  | Toggle the current Low Power Mode status (macOS 12.0+)         |
 | `rmdsstore`   | Remove .DS_Store files recursively in a directory              |
 | `btrestart`   | Restart the Bluetooth daemon                                   |
 | `freespace`   | Erases purgeable disk space with 0s on the selected disk       |
