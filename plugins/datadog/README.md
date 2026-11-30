@@ -56,8 +56,8 @@ Type the subcommand in full when you want to send one, for example `ddog flare 1
   `sudo` is not installed, the aliases run `datadog-agent` directly.
 - **Windows**: the plugin finds `agent.exe` in `C:\Program Files\Datadog\Datadog Agent\bin`. The Agent
   commands need an elevated shell, so start your terminal with "Run as administrator".
-- **macOS**: the plugin finds `datadog-agent` in `$PATH`, or else in `/opt/datadog-agent/bin/agent`. With a
-  system-wide install (`/Library/LaunchDaemons/com.datadoghq.agent.plist`), the aliases run
+- **macOS**: the plugin finds `datadog-agent` in `$PATH`, or else uses `/opt/datadog-agent/bin/agent/agent`.
+  With a system-wide install (`/Library/LaunchDaemons/com.datadoghq.agent.plist`), the aliases run
   `sudo datadog-agent`, as the
   [macOS documentation](https://docs.datadoghq.com/agent/supported_platforms/osx/#commands) shows. With the
   older per-user install, the aliases run `datadog-agent` directly.
