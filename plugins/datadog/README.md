@@ -49,15 +49,15 @@ defined in [`lib/misc.zsh`](../../lib/misc.zsh).
 the full command: `sudo -u dd-agent -- datadog-agent check <check>`. The form `_ -u dd-agent ddc` does not
 work, because zsh expands only the alias that comes immediately after `_`.
 
-Usage example to troubleshoot an integration on Linux:
+Usage example to troubleshoot a check on Linux:
 
 ```zsh
-_ ddc nginx    # run the nginx check once and print its metrics
+_ ddc cpu      # run the cpu check once and print its metrics
 _ dds          # make sure that the check shows under "Running Checks"
 ```
 
 The plugin does not add an alias for `flare`, because a flare sends files from your host to Datadog Support.
-Type the subcommand in full when you want to send one, for example `ddog flare 1234567`.
+When you want to send a flare, type the full `flare` subcommand with your support case ID.
 
 ## Platform notes
 
@@ -73,16 +73,12 @@ Type the subcommand in full when you want to send one, for example `ddog flare 1
 
 The plugin does not add aliases that start, stop, or restart the Agent service. On Linux (`systemctl`,
 `service`) and macOS (`launchctl`), use the service manager. You can use the [`systemd` plugin](../systemd) on
-Linux. On Windows, type the subcommand in full, for example `ddog restart-service`.
+Linux. On Windows, type the full Agent service subcommand.
 
 ## Settings
 
 - `ZSH_DATADOG_AGENT_BINARY`: path to the Agent binary. Set it before Oh My Zsh is sourced if you installed
-  the Agent in a different location. For example:
-
-  ```zsh
-  ZSH_DATADOG_AGENT_BINARY="/d/Datadog/Datadog Agent/bin/agent.exe"
-  ```
+  the Agent in a different location.
 
 ## Completion
 
