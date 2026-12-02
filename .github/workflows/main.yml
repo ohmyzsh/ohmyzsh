@@ -51,7 +51,7 @@ jobs:
       - name: Set up git repository
         uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.14'
       - name: Install dependencies

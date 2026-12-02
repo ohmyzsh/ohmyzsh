@@ -157,6 +157,7 @@ alias kcp='kubectl cp'
 # Node Management
 alias kgno='kubectl get nodes'
 alias kgnosl='kubectl get nodes --show-labels'
+alias kgnow='kubectl get nodes --watch'
 alias keno='kubectl edit node'
 alias kdno='kubectl describe node'
 alias kdelno='kubectl delete node'

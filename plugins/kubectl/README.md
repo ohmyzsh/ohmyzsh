@@ -113,6 +113,7 @@ plugins=(... kubectl)
 |          |                                                         | **Node management**                                                                              |
 | kgno     | `kubectl get nodes`                                     | List the nodes in ps output format                                                               |
 | kgnosl   | `kubectl get nodes --show-labels`                       | List the nodes in ps output format with labels                                                   |
+| kgnow    | `kubectl get nodes --watch`                             | List the nodes, then watch for status changes (e.g. Ready/NotReady, cordoned, added or removed)  |
 | keno     | `kubectl edit node`                                     | Edit nodes resource from the default editor                                                      |
 | kdno     | `kubectl describe node`                                 | Describe node resource in detail                                                                 |
 | kdelno   | `kubectl delete node`                                   | Delete the node                                                                                  |
