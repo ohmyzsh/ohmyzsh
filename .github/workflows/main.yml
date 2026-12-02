@@ -21,15 +21,16 @@ jobs:
   tests:
     name: Run tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.repository == 'ohmyzsh/ohmyzsh'
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@v2.23.0
         with:
           egress-policy: audit
 
       - name: Set up git repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
       - name: Install zsh
         run: sudo apt-get update; sudo apt-get install zsh
       - name: Check syntax
@@ -45,11 +46,12 @@ jobs:
   collisions:
     name: Check alias collisions
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Set up git repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.14'
       - name: Install dependencies
@@ -61,7 +63,7 @@ jobs:
           cd .github/workflows/alias_collision/
           python -m pytest
       - name: Checkout target branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           path: ohmyzsh-target-branch
           ref: master
