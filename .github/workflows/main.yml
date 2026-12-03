@@ -37,10 +37,12 @@ jobs:
         run: |
           for file in ./oh-my-zsh.sh \
                       ./lib/*.zsh \
+                      ./functions/* \
+                      ./completions/_* \
                       ./plugins/*/*.plugin.zsh \
                       ./plugins/*/_* \
                       ./themes/*.zsh-theme; do
-            zsh -n "$file" || return 1
+            zsh -n "$file" || exit 1
           done
 
   collisions:
