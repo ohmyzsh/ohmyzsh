@@ -103,8 +103,8 @@ upgrades were available. Use `pacman -Que` instead.
 | parep   | `pacaur -Si`                      | Display information about a package in the repositories             |
 | pareps  | `pacaur -Ss`                      | Search for packages in the repositories                             |
 | paupd   | `pacaur -Sy`                      | Update and refresh local package, ABS and AUR databases             |
-| paupg   | `pacaur -Syua`                    | Sync with repositories before upgrading all packages (from AUR too) |
-| pasu    | `pacaur -Syua --no-confirm`       | Same as `paupg`, but without confirmation                           |
+| paupg   | `pacaur -Syu`                     | Sync with repositories before upgrading all packages (from AUR too) |
+| pasu    | `pacaur -Syu --noconfirm`         | Same as `paupg`, but without confirmation                           |
 | upgrade[¹](#f1) | `pacaur -Syu`             | Sync with repositories before upgrading packages                    |
 
 #### Trizen
@@ -128,7 +128,7 @@ upgrades were available. Use `pacman -Que` instead.
 | trreps  | `trizen -Ss`                      | Search for packages in the repositories                             |
 | trupd   | `trizen -Sy`                      | Update and refresh local package, ABS and AUR databases             |
 | trupg   | `trizen -Syua`                    | Sync with repositories before upgrading all packages (from AUR too) |
-| trsu    | `trizen -Syua --no-confirm`       | Same as `trupg`, but without confirmation                           |
+| trsu    | `trizen -Syua --noconfirm`        | Same as `trupg`, but without confirmation                           |
 | upgrade[¹](#f1) | `trizen -Syu`             | Sync with repositories before upgrading packages                    |
 
 #### Yay
@@ -152,7 +152,7 @@ upgrades were available. Use `pacman -Que` instead.
 | yareps  | `yay -Ss`                      | Search for packages in the repositories                           |
 | yaupd   | `yay -Sy`                      | Update and refresh local package, ABS and AUR databases           |
 | yaupg   | `yay -Syu`                     | Sync with repositories before upgrading packages                  |
-| yasu    | `yay -Syu --no-confirm`        | Same as `yaupg`, but without confirmation                         |
+| yasu    | `yay -Syu --noconfirm`         | Same as `yaupg`, but without confirmation                         |
 | upgrade[¹](#f1) | `yay -Syu`             | Sync with repositories before upgrading packages                  |
 
 ---

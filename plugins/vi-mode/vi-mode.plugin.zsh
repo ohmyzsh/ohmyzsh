@@ -43,12 +43,32 @@ function _vi-mode-set-cursor-shape-for-keymap() {
   printf $'\e[%d q' "${_shape}"
 }
 
-function _visual-mode {
-  typeset -g VI_KEYMAP=visual
-  _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
-  zle .visual-mode
-}
-zle -N visual-mode _visual-mode
+autoload -Uz is-at-least
+if is-at-least 5.3; then
+  # Visual mode doesn't change $KEYMAP, it only activates the region, so
+  # zle-keymap-select never runs when it starts or ends
+  function _vi-mode-zle-line-pre-redraw() {
+    if [[ "$KEYMAP" = vicmd ]] && (( REGION_ACTIVE )); then
+      [[ "$VI_KEYMAP" != visual ]] || return 0
+      typeset -g VI_KEYMAP=visual
+    elif [[ "$VI_KEYMAP" = visual ]]; then
+      typeset -g VI_KEYMAP=$KEYMAP
+    else
+      return 0
+    fi
+    _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
+  }
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget zle-line-pre-redraw _vi-mode-zle-line-pre-redraw
+else
+  # zle-line-pre-redraw needs zsh 5.3
+  function _visual-mode {
+    typeset -g VI_KEYMAP=visual
+    _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
+    zle .visual-mode
+  }
+  zle -N visual-mode _visual-mode
+fi
 
 function _vi-mode-should-reset-prompt() {
   # If $VI_MODE_RESET_PROMPT_ON_MODE_CHANGE is unset (default), dynamically
@@ -118,6 +138,15 @@ bindkey '^s' history-incremental-search-forward
 bindkey '^a' beginning-of-line
 bindkey '^e' end-of-line
 
+# Snapshot of the clipboard taken when the most recent push to it failed.
+# While the marker is set, put widgets compare the live clipboard against the
+# snapshot: unchanged means the clipboard is stale (it never received the
+# kill), so the internal CUTBUFFER is used instead. As soon as the clipboard
+# differs again - e.g. an external copy - it is trusted immediately, so
+# external copies are never lost for longer than the failure itself.
+typeset -g _OMZ_VI_CLIPBOARD_STALE=""
+typeset -g _OMZ_VI_CLIPBOARD_STALE_SET=""
+
 function wrap_clipboard_widgets() {
   # NB: Assume we are the first wrapper and that we only wrap native widgets
   # See zsh-autosuggestions.zsh for a more generic and more robust wrapper
@@ -132,13 +161,33 @@ function wrap_clipboard_widgets() {
       eval "
         function ${wrapped_name}() {
           zle .${widget}
-          printf %s \"\${CUTBUFFER}\" | clipcopy 2>/dev/null || true
+          # On a failed push, snapshot the clipboard so put widgets can tell
+          # stale content (which never received this kill) apart from later
+          # external copies.
+          if printf %s \"\${CUTBUFFER}\" | clipcopy 2>/dev/null; then
+            _OMZ_VI_CLIPBOARD_STALE_SET=\"\"
+          else
+            _OMZ_VI_CLIPBOARD_STALE=\"\$(clippaste 2>/dev/null)\"
+            _OMZ_VI_CLIPBOARD_STALE_SET=1
+          fi
         }
       "
     else
       eval "
         function ${wrapped_name}() {
-          CUTBUFFER=\"\$(clippaste 2>/dev/null || echo \$CUTBUFFER)\"
+          if [[ -n \"\${_OMZ_VI_CLIPBOARD_STALE_SET:-}\" ]]; then
+            # Last push failed. If the clipboard still matches the snapshot
+            # taken at the failure, it is stale: keep the internal CUTBUFFER.
+            # If it differs, an external copy arrived since - trust it again
+            # and clear the stale state.
+            local _clip=\"\$(clippaste 2>/dev/null)\"
+            if [[ \"\$_clip\" != \"\${_OMZ_VI_CLIPBOARD_STALE}\" ]]; then
+              CUTBUFFER=\"\$_clip\"
+              _OMZ_VI_CLIPBOARD_STALE_SET=\"\"
+            fi
+          else
+            CUTBUFFER=\"\$(clippaste 2>/dev/null || echo \$CUTBUFFER)\"
+          fi
           zle .${widget}
         }
       "

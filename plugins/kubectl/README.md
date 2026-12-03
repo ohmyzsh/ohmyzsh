@@ -60,6 +60,7 @@ plugins=(... kubectl)
 |          |                                                         | **Namespace management**                                                                         |
 | kgns     | `kubectl get namespaces`                                | List the current namespaces in a cluster                                                         |
 | kcn      | `kubectl config set-context --current --namespace`      | Change current namespace                                                                         |
+| kcgetns  | `kubectl config view --minify -o jsonpath={.contexts[0].context.namespace}`          | Get the current context's namespace                                 |
 | kens     | `kubectl edit namespace`                                | Edit namespace resource from the default editor                                                  |
 | kdns     | `kubectl describe namespace`                            | Describe namespace resource in detail                                                            |
 | kdelns   | `kubectl delete namespace`                              | Delete the namespace. WARNING! This deletes everything in the namespace                          |
@@ -112,6 +113,7 @@ plugins=(... kubectl)
 |          |                                                         | **Node management**                                                                              |
 | kgno     | `kubectl get nodes`                                     | List the nodes in ps output format                                                               |
 | kgnosl   | `kubectl get nodes --show-labels`                       | List the nodes in ps output format with labels                                                   |
+| kgnow    | `kubectl get nodes --watch`                             | List the nodes, then watch for status changes (e.g. Ready/NotReady, cordoned, added or removed)  |
 | keno     | `kubectl edit node`                                     | Edit nodes resource from the default editor                                                      |
 | kdno     | `kubectl describe node`                                 | Describe node resource in detail                                                                 |
 | kdelno   | `kubectl delete node`                                   | Delete the node                                                                                  |
