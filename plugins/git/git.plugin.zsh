@@ -2,29 +2,33 @@
 autoload -Uz is-at-least
 # Running `git version` forks on every startup, so cache the result for a day
 # in $ZSH_CACHE_DIR, keyed on the resolved git binary's path and mtime.
+# Run the fallback outside this function so its locals cannot shadow wrapper variables.
 () {
-  local cache="$ZSH_CACHE_DIR/git-version" git="${commands[git]:+${commands[git]:A}}" key magic
-  local -a stat lines
-  # Shims (scripts, or links to a non-git binary like mise) can dispatch to any git
-  [[ "${git:t:r}" = git ]] && read -r -k 2 -u 0 magic < "$git" 2>/dev/null
-  # Shell overrides can also dispatch to a different Git without changing the binary.
-  if (( ! $+functions[git] && ! $+aliases[git] )) \
-    && [[ "${git:t:r}" = git && "$magic" != '#!' ]]; then
-    zmodload -F zsh/stat b:zstat
-    zstat -A stat +mtime -- "$git" 2>/dev/null
-    key="$git $stat[1]"
+  # Shell overrides and relative PATH entries can make the command hash
+  # differ from the Git that Zsh actually runs.
+  (( $+functions[git] || $+aliases[git] || $+galiases[git] || ${path[(I)(|[^/]*)]} )) && return 1
 
-    lines=("$cache"(Nm-1))
-    (( $#lines )) && lines=("${(@f)$(<"$cache")}")
-    if [[ "$lines[1]" = "$key" && "$lines[2]" == <->.<->* ]]; then
-      git_version="$lines[2]"
-      return
-    fi
+  local cache="$ZSH_CACHE_DIR/git-version" git_path="${commands[git]:+${commands[git]:A}}" key magic
+  local -a stat lines
+  # Shims and the macOS developer-tool dispatcher can select a different Git.
+  [[ "${git_path:t:r}" = 'git' ]] || return 1
+  [[ "$OSTYPE" == darwin* && "$git_path" = /usr/bin/git ]] && return 1
+  read -r -k 2 -u 0 magic 2>/dev/null < "$git_path" || return 1
+  [[ "$magic" = '#!' ]] && return 1
+  zmodload -F zsh/stat b:zstat && zstat -A stat +mtime -- "$git_path" 2>/dev/null || return 1
+  key="$git_path $stat[1]"
+
+  lines=("$cache"(Nm-1))
+  (( $#lines )) && lines=("${(@f)$(<"$cache")}")
+  if [[ "$lines[1]" = "$key" && "$lines[2]" == <->.<->* ]]; then
+    git_version="$lines[2]"
+    return 0
   fi
 
   git_version="${${(As: :)$(git version 2>/dev/null)}[3]}"
-  [[ -z "$key" || ! -w "$ZSH_CACHE_DIR" ]] || print -rl -- "$key" "$git_version" >| "$cache"
-}
+  [[ ! -w "$ZSH_CACHE_DIR" ]] || print -rl -- "$key" "$git_version" >| "$cache"
+  return 0
+} || git_version="${${(As: :)$(git version 2>/dev/null)}[3]}"
 
 #
 # Functions Current
