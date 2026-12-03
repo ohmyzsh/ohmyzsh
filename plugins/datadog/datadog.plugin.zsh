@@ -1,8 +1,7 @@
-# Aliases and completion for the Datadog Agent CLI
-# (`datadog-agent` on Linux and macOS, `agent.exe` on Windows).
+# Aliases and completion for the Datadog Agent CLI (`datadog-agent`) on Linux and macOS.
 
 () {
-  local agent_bin agent_path
+  local agent_bin
 
   # Find the Agent binary: user override, then $PATH, then the default install location
   if [[ -n "${ZSH_DATADOG_AGENT_BINARY-}" ]]; then
@@ -11,22 +10,12 @@
     agent_bin=datadog-agent
   elif [[ "$OSTYPE" == darwin* && -x /opt/datadog-agent/bin/agent/agent ]]; then
     agent_bin=/opt/datadog-agent/bin/agent/agent
-  elif [[ "$OSTYPE" == (cygwin|msys)* ]]; then
-    for agent_path in \
-      "$(cygpath -u "${ProgramW6432-}" 2>/dev/null)/Datadog/Datadog Agent/bin/agent.exe" \
-      "/c/Program Files/Datadog/Datadog Agent/bin/agent.exe" \
-      "/cygdrive/c/Program Files/Datadog/Datadog Agent/bin/agent.exe"; do
-      if [[ -f "$agent_path" ]]; then
-        agent_bin="$agent_path"
-        break
-      fi
-    done
   fi
 
   [[ -n "$agent_bin" ]] || return 0
 
   # The aliases do not use sudo. Where the Agent needs root, use the Oh My Zsh `_` alias,
-  # for example `_ dds`. On Windows, run the shell as Administrator.
+  # for example `_ dds`.
   local agent="${(q-)agent_bin}"
 
   alias ddog="$agent"
@@ -40,8 +29,8 @@
   alias dds="$agent status"
   alias ddv="$agent version"
 
-  # Windows and macOS: open the Agent GUI in the browser
-  if [[ "$OSTYPE" == (cygwin|msys|darwin)* ]]; then
+  # macOS: open the Agent GUI in the browser
+  if [[ "$OSTYPE" == darwin* ]]; then
     alias ddgui="$agent launch-gui"
   fi
 }

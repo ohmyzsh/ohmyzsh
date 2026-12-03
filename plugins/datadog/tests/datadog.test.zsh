@@ -85,6 +85,9 @@ check_alias "no flare alias" ddf ""
 check_alias "linux" ddcfg "datadog-agent config"
 check_alias "linux" ddc "datadog-agent check"
 check_alias "linux has no GUI alias" ddgui ""
+check_alias "no restart-service alias" ddrs ""
+check_alias "no start-service alias" ddst ""
+check_alias "no stop-service alias" ddsp ""
 check_no_sudo "linux"
 
 # Linux, with a binary that is not in $PATH
@@ -111,25 +114,6 @@ fi
 parse_aliases "$(load_plugin linux-gnu sudo=/bin/echo)"
 check_alias "linux without the Agent" ddog ""
 
-# Windows (MSYS2 or Git Bash), Agent found in the default install location
-local win_agent="$test_dir/Program Files/Datadog/Datadog Agent/bin/agent.exe"
-mkdir -p "${win_agent:h}" && touch "$win_agent"
-cygpath() { print -r -- "$test_dir/Program Files" }
-parse_aliases "$(load_plugin msys sudo=/bin/echo)"
-check_alias "windows" ddog "${(q-)win_agent}"
-check_alias "windows" dds "${(q-)win_agent} status"
-check_alias "windows" ddc "${(q-)win_agent} check"
-check_alias "windows has no restart-service alias" ddrs ""
-check_alias "windows has no start-service alias" ddst ""
-check_alias "windows has no stop-service alias" ddsp ""
-check_alias "windows" ddgui "${(q-)win_agent} launch-gui"
-check_no_sudo "windows"
-
-# Cygwin, with a custom install location
-parse_aliases "$(ZSH_DATADOG_AGENT_BINARY='/cygdrive/d/Data dog/agent.exe' load_plugin cygwin)"
-check_alias "cygwin with override" dds "'/cygdrive/d/Data dog/agent.exe' status"
-
-unfunction cygpath
 rm -rf "$test_dir"
 
 print -r -- "$tests tests, $failures failures"

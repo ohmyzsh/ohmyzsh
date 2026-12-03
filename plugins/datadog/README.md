@@ -1,7 +1,7 @@
 # Datadog plugin
 
 This plugin adds completion and aliases for the [Datadog Agent](https://docs.datadoghq.com/agent/)
-command-line interface: `datadog-agent` on Linux and macOS, and `agent.exe` on Windows.
+command-line interface (`datadog-agent`) on Linux and macOS.
 
 To use it, add `datadog` to the plugins array in your `~/.zshrc` file:
 
@@ -11,8 +11,7 @@ plugins=(... datadog)
 
 ## Requirements
 
-- [Datadog Agent](https://docs.datadoghq.com/agent/) v6 or v7, on Linux, macOS, or Windows.
-- On Windows, a zsh from MSYS2, Git for Windows, or Cygwin.
+- [Datadog Agent](https://docs.datadoghq.com/agent/) v6 or v7, on Linux or macOS.
 
 ## Aliases
 
@@ -29,7 +28,7 @@ plugins=(... datadog)
 | `dds`    | `datadog-agent status`      | Print the status of the Agent and its integrations        |
 | `ddv`    | `datadog-agent version`     | Print the Agent version                                   |
 
-This alias is only available on macOS and Windows:
+This alias is only available on macOS:
 
 | Alias   | Command                    | Description                                               |
 | ------- | -------------------------- | --------------------------------------------------------- |
@@ -63,8 +62,6 @@ When you want to send a flare, type the full `flare` subcommand with your suppor
 
 - **Linux**: the plugin finds `datadog-agent` in `$PATH`. The Agent commands need root, so use the `_` alias.
   See [Root access](#root-access).
-- **Windows**: the plugin finds `agent.exe` in `C:\Program Files\Datadog\Datadog Agent\bin`. The Agent
-  commands need an elevated shell, so start your terminal with "Run as administrator".
 - **macOS**: the plugin finds `datadog-agent` in `$PATH`, or else uses `/opt/datadog-agent/bin/agent/agent`.
   With a system-wide install (`/Library/LaunchDaemons/com.datadoghq.agent.plist`), the Agent commands need
   root, as the [macOS documentation](https://docs.datadoghq.com/agent/supported_platforms/osx/#commands)
@@ -73,7 +70,7 @@ When you want to send a flare, type the full `flare` subcommand with your suppor
 
 The plugin does not add aliases that start, stop, or restart the Agent service. On Linux (`systemctl`,
 `service`) and macOS (`launchctl`), use the service manager. You can use the [`systemd` plugin](../systemd) on
-Linux. On Windows, type the full Agent service subcommand.
+Linux.
 
 ## Settings
 
