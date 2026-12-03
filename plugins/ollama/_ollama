@@ -29,29 +29,30 @@ _ollama() {
     '1: :->command' \
     '*:: :->args'
 
+  commands=(
+    'serve:Start ollama'
+    'start:Start ollama (alias for serve)'
+    'create:Create a model'
+    'show:Show information for a model'
+    'run:Run a model'
+    'stop:Stop a running model'
+    'pull:Pull a model from a registry'
+    'push:Push a model to a registry'
+    'signin:Sign in to ollama.com'
+    'signout:Sign out from ollama.com'
+    'login:Sign in to ollama.com (alias for signin)'
+    'logout:Sign out from ollama.com (alias for signout)'
+    'list:List models'
+    'ls:List models (alias for list)'
+    'ps:List running models'
+    'cp:Copy a model'
+    'rm:Remove a model'
+    'launch:Launch an integration with ollama'
+    'help:Help about any command'
+  )
+
   case $state in
     command)
-      commands=(
-        'serve:Start ollama'
-        'start:Start ollama (alias for serve)'
-        'create:Create a model'
-        'show:Show information for a model'
-        'run:Run a model'
-        'stop:Stop a running model'
-        'pull:Pull a model from a registry'
-        'push:Push a model to a registry'
-        'signin:Sign in to ollama.com'
-        'signout:Sign out from ollama.com'
-        'login:Sign in to ollama.com (alias for signin)'
-        'logout:Sign out from ollama.com (alias for signout)'
-        'list:List models'
-        'ls:List models (alias for list)'
-        'ps:List running models'
-        'cp:Copy a model'
-        'rm:Remove a model'
-        'launch:Launch an integration with ollama'
-        'help:Help about any command'
-      )
       _describe -t commands 'ollama command' commands
     ;;
     args)
