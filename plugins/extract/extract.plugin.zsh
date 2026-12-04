@@ -178,7 +178,7 @@ EOF
       (*.cab|*.exe) cabextract "$full_path" ;;
       (*.cpio|*.obscpio) cpio -idmvF "$full_path" ;;
       (*.zpaq) zpaq x "$full_path" ;;
-      (*.zlib) zlib-flate -uncompress < "$full_path" > "${file:r}" ;;
+      (*.zlib) zlib-flate -uncompress < "$full_path" > "${file:t:r}" ;;
       (*)
         echo "extract: '$file' cannot be extracted" >&2
         success=1 ;;
