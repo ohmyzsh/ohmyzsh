@@ -96,13 +96,12 @@ function _omz::diagnose {
 function _omz::diagnose::plugins {
   # Validate the plugins array: flag entries with no matching plugin folder,
   # and suggest the closest plugin name (up to 2 typos) for each one.
-  setopt localoptions extendedglob nullglob
+  setopt localoptions extendedglob
 
-  local plugin base found=0
-  local -a missing guesses
+  local plugin base distance candidate suggestion found=0
+  local -a missing
   for plugin ($plugins); do
-    if [[ -f "$ZSH_CUSTOM/plugins/$plugin/$plugin.plugin.zsh" || -f "$ZSH_CUSTOM/plugins/$plugin/_$plugin" \
-       || -f "$ZSH/plugins/$plugin/$plugin.plugin.zsh" || -f "$ZSH/plugins/$plugin/_$plugin" ]]; then
+    if is_plugin "$ZSH_CUSTOM" "$plugin" || is_plugin "$ZSH" "$plugin"; then
       (( ++found ))
       continue
     fi
@@ -110,13 +109,22 @@ function _omz::diagnose::plugins {
   done
 
   for plugin ($missing); do
-    guesses=()
-    for base ("$ZSH_CUSTOM/plugins" "$ZSH/plugins"); do
-      guesses+=("$base"/(#a1)${(b)plugin}(/:t) "$base"/(#a2)${(b)plugin}(/:t))
+    suggestion=
+    # Check both roots at each distance, with custom plugins first for ties.
+    for distance in 1 2; do
+      for base in "$ZSH_CUSTOM" "$ZSH"; do
+        for candidate in \
+          "$base"/plugins/(#a$distance)${(b)plugin}(#qN-/); do
+          if is_plugin "$base" "${candidate:t}"; then
+            suggestion=${candidate:t}
+            break 3
+          fi
+        done
+      done
     done
-    guesses=(${guesses:#$plugin})
-    if (( $#guesses )); then
-      _omz::log warn "plugin '$plugin' not found (did you mean '${guesses[1]}'?)" omz::diagnose
+    if [[ -n "$suggestion" ]]; then
+      _omz::log warn "plugin '$plugin' not found (did you mean '$suggestion'?)" \
+        omz::diagnose
     else
       _omz::log warn "plugin '$plugin' not found" omz::diagnose
     fi
