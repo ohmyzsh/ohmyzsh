@@ -13,12 +13,9 @@ fi
 
 zmodload -F zsh/files b:zf_mv
 () {
-  local completion_file="$ZSH_CACHE_DIR/completions/_gh"
-  local completion_tmp="$ZSH_CACHE_DIR/completions/._gh.$$.${RANDOM}"
-
-  if gh completion --shell zsh >| "$completion_tmp" && [[ -s "$completion_tmp" ]]; then
-    zf_mv -f -- "$completion_tmp" "$completion_file"
-  fi
-
-  command rm -f -- "$completion_tmp"
+  local TMPPREFIX="$ZSH_CACHE_DIR/completions/._gh"
+  () {
+    gh completion --shell zsh >| "$1" && [[ -s "$1" ]] \
+      && zf_mv -f -- "$1" "$ZSH_CACHE_DIR/completions/_gh"
+  } =(:) || return
 } &|
