@@ -232,12 +232,20 @@ fi
 
 if [[ "$ZSH_DISABLE_COMPFIX" != true ]]; then
   source "$ZSH/lib/compfix.zsh"
+  # Keep the original search path for the warning because compinit can prune it.
+  _omz_compfix_fpath=("${fpath[@]}")
   # Load only from secure directories
   # Reset the flag compinit sets when -i excludes insecure entries
   unset _comp_secure
   compinit -i -d "$ZSH_COMPDUMP"
   # If completion insecurities exist, warn the user
-  [[ "$_comp_secure" == yes ]] && handle_completion_insecurities &|
+  if [[ "$_comp_secure" == yes ]]; then
+    {
+      fpath=("${_omz_compfix_fpath[@]}")
+      handle_completion_insecurities
+    } &|
+  fi
+  unset _omz_compfix_fpath
 else
   # If the user wants it, load from all found directories
   compinit -u -d "$ZSH_COMPDUMP"
