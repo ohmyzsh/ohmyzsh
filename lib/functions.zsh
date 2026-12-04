@@ -178,7 +178,8 @@ function omz_urlencode() {
   setopt norematchpcre
 
   local -a opts
-  zparseopts -D -E -a opts r m P
+  # Quote the specs so global aliases (e.g. common-aliases' P) don't expand here
+  zparseopts -D -E -a opts 'r' 'm' 'P'
 
   local in_str="$@"
   local url_str=""
@@ -230,7 +231,7 @@ function omz_urlencode() {
         url_str+="$byte"
       else
         ord=$(( [##16] #byte ))
-        url_str+="%$ord"
+        url_str+="%${(l:2::0:)ord}"
       fi
     fi
   done

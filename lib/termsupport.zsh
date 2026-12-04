@@ -5,7 +5,6 @@
 # See: http://www.faqs.org/docs/Linux-mini/Xterm-Title.html#ss3.1
 # Fully supports screen, iterm, and probably most modern xterm and rxvt
 # (In screen, only short_tab_title is used)
-# Limited support for Apple Terminal (Terminal can't set window and tab separately)
 function title {
   setopt localoptions nopromptsubst
 
@@ -17,7 +16,7 @@ function title {
   : ${2=$1}
 
   case "$TERM" in
-    cygwin|xterm*|putty*|rxvt*|konsole*|ansi|mlterm*|alacritty*|st*|foot*|contour*|wezterm*)
+    cygwin|xterm*|putty*|rxvt*|konsole*|ansi|mlterm*|alacritty*|st*|foot*|contour*|wezterm*|nsterm*)
       print -Pn "\e]2;${2:q}\a" # set window name
       print -Pn "\e]1;${1:q}\a" # set tab name
       ;;
@@ -26,10 +25,12 @@ function title {
       print -Pn "\ek${1:q}\e\\" # set screen hardstatus/tmux window name if `allow-rename` is on
       ;;
     *)
-      if [[ "$TERM_PROGRAM" == "iTerm.app" ]]; then
+      case "$TERM_PROGRAM" in
+      "iTerm.app"|"Apple_Terminal")
         print -Pn "\e]2;${2:q}\a" # set window name
         print -Pn "\e]1;${1:q}\a" # set tab name
-      else
+        ;;
+      *)
         # Try to use terminfo to set the title if the feature is available
         if (( ${+terminfo[fsl]} && ${+terminfo[tsl]} )); then
           # Emit the capabilities with echoti so terminfo does its own parameter
@@ -39,7 +40,8 @@ function title {
           print -Pn "$1"
           echoti fsl
         fi
-      fi
+        ;;
+      esac
       ;;
   esac
 }
@@ -152,16 +154,23 @@ esac
 # the host name to disambiguate local vs. remote paths.
 function omz_termsupport_cwd {
   setopt localoptions unset
-  # Percent-encode the host and path names.
-  local URL_HOST URL_PATH
-  URL_HOST="$(omz_urlencode -P $HOST)" || return 1
-  URL_PATH="$(omz_urlencode -P $PWD)" || return 1
+  # Percent-encode the host and path names. Encoding forks a subshell each,
+  # so keep the result and only redo it when its inputs change.
+  local cache_key="$HOST:$PWD:${langinfo[CODESET]}:${KONSOLE_PROFILE_NAME:+1}:${KONSOLE_DBUS_SESSION:+1}"
+  if [[ "$_omz_termsupport_cwd_key" != "$cache_key" ]]; then
+    local URL_HOST URL_PATH
+    URL_HOST="$(omz_urlencode -P "$HOST")" || return 1
+    URL_PATH="$(omz_urlencode -P "$PWD")" || return 1
 
-  # Konsole errors if the HOST is provided
-  [[ -z "$KONSOLE_PROFILE_NAME" && -z "$KONSOLE_DBUS_SESSION"  ]] || URL_HOST=""
+    # Konsole errors if the HOST is provided
+    [[ -z "$KONSOLE_PROFILE_NAME" && -z "$KONSOLE_DBUS_SESSION"  ]] || URL_HOST=""
+
+    typeset -g _omz_termsupport_cwd_key="$cache_key"
+    typeset -g _omz_termsupport_cwd_url="file://${URL_HOST}${URL_PATH}"
+  fi
 
   # common control sequence (OSC 7) to set current host and path
-  printf "\e]7;file://%s%s\e\\" "${URL_HOST}" "${URL_PATH}"
+  printf "\e]7;%s\e\\" "$_omz_termsupport_cwd_url"
 }
 
 # Use a precmd hook instead of a chpwd hook to avoid contaminating output

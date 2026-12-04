@@ -88,7 +88,7 @@ EOF
         tar --xz --help &> /dev/null \
         && tar --xz -xvf "$full_path" \
         || xzcat "$full_path" | tar xvf - } ;;
-      (*.tar.zma|*.tlz)
+      (*.tar.lzma|*.tar.zma|*.tlz)
         tar --lzma --help &> /dev/null \
         && tar --lzma -xvf "$full_path" \
         || lzcat "$full_path" | tar xvf - ;;
@@ -97,16 +97,23 @@ EOF
         && tar --zstd -xvf "$full_path" \
         || zstdcat "$full_path" | tar xvf - ;;
       (*.tar) tar xvf "$full_path" ;;
+      # `tar cf - dir | compress > dir.tar.Z`: the plain `.Z` arm below only decompresses the
+      # stream back to `dir.tar`, so the combined form has to untar it in one step. `.taz` is the
+      # historic name for the same file, next to `.tgz`/`.tbz`/`.tlz`/`.txz`/`.tzst`. Matching is
+      # on the lowercased name, so `.tar.Z` lands here too.
+      (*.tar.z|*.taz) uncompress -c "$full_path" | tar xvf - ;;
       (*.tar.lz) (( $+commands[lzip] )) && tar xvf "$full_path" ;;
       (*.tar.lz4) lz4 -c -d "$full_path" | tar xvf - ;;
       (*.tar.lrz) (( $+commands[lrzuntar] )) && lrzuntar "$full_path" ;;
       (*.gz) (( $+commands[pigz] )) && pigz -cdk "$full_path" > "${file:t:r}" || gunzip -ck "$full_path" > "${file:t:r}" ;;
-      (*.bz2) (( $+commands[pbzip2] )) && pbzip2 -d "$full_path" || bunzip2 "$full_path" ;;
+      (*.bz2)
+        (( $+commands[pbzip2] )) && pbzip2 -cd "$full_path" > "${file:t:r}" \
+        || bunzip2 -c "$full_path" > "${file:t:r}" ;;
       (*.xz) xzcat "$full_path" > "${file:t:r}" ;;
       (*.lrz) (( $+commands[lrunzip] )) && lrunzip "$full_path" ;;
       (*.lz4) lz4 -d "$full_path" ;;
-      (*.lzma) unlzma "$full_path" ;;
-      (*.z) uncompress "$full_path" ;;
+      (*.lzma) unlzma -c "$full_path" > "${file:t:r}" ;;
+      (*.z) uncompress -c "$full_path" > "${file:t:r}" ;;
       (*.zip|*.war|*.jar|*.ear|*.sublime-package|*.ipa|*.ipsw|*.xpi|*.apk|*.aar|*.whl|*.vsix|*.crx|*.pk3|*.pk4) unzip "$full_path" ;;
       (*.rar)
         if (( $+commands[unrar] )); then
@@ -119,13 +126,54 @@ EOF
         fi ;;
       (*.rpm)
         rpm2cpio "$full_path" | cpio --quiet -id ;;
-      (*.7z | *.7z.[0-9]* | *.pk7) 7za x "$full_path" ;;
+      (*.7z | *.7z.[0-9]* | *.pk7)
+        if (( $+commands[7zz] )); then
+          7zz x "$full_path"
+        elif (( $+commands[7z] )); then
+          7z x "$full_path"
+        elif (( $+commands[7za] )); then
+          7za x "$full_path"
+        else
+          echo "extract: cannot extract 7z files: install 7zz, 7z or 7za" >&2
+          success=1
+        fi ;;
       (*.deb)
         command mkdir -p "control" "data"
         ar vx "$full_path" > /dev/null
-        builtin cd -q control; extract ../control.tar.*
-        builtin cd -q ../data; extract ../data.tar.*
-        builtin cd -q ..; command rm *.tar.* debian-binary ;;
+        local member= dest= failed=0
+        for member in control.tar.* data.tar.*; do
+          dest="${member%%.*}"
+          case "${member:l}" in
+            (*.tar.gz)
+              (( $+commands[pigz] )) && { tar -I pigz -xvf "$member" -C "$dest" } \
+              || tar zxvf "$member" -C "$dest" ;;
+            (*.tar.bz2)
+              (( $+commands[pbzip2] )) && { tar -I pbzip2 -xvf "$member" -C "$dest" } \
+              || tar xvjf "$member" -C "$dest" ;;
+            (*.tar.xz)
+              # .deb members are small, so skip extract()'s pixz fast path and
+              # let tar use its built-in xz support (or a plain pipe).
+              tar --xz --help &> /dev/null \
+              && tar --xz -xvf "$member" -C "$dest" \
+              || xzcat "$member" | tar xvf - -C "$dest" ;;
+            (*.tar.zst)
+              tar --zstd --help &> /dev/null \
+              && tar --zstd -xvf "$member" -C "$dest" \
+              || zstdcat "$member" | tar xvf - -C "$dest" ;;
+            (*.tar)
+              tar xvf "$member" -C "$dest" ;;
+            (*)
+              echo "extract: cannot extract unexpected .deb member '$member'" >&2
+              failed=1
+              success=1 ;;
+          esac
+        done
+        if (( failed )); then
+          # Keep the archive members so the unexpected one can be inspected.
+          echo "extract: leaving .deb members in place" >&2
+        else
+          command rm *.tar.* debian-binary
+        fi ;;
       (*.zst) unzstd --stdout "$full_path" > "${file:t:r}" ;;
       (*.cab|*.exe) cabextract "$full_path" ;;
       (*.cpio|*.obscpio) cpio -idmvF "$full_path" ;;

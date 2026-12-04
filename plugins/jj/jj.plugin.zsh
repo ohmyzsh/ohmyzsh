@@ -13,8 +13,8 @@ fi
 
 zmodload -F zsh/files b:zf_mv
 () {
-  local TMPPREFIX="$ZSH_CACHE_DIR/completions/_jj"
-  zf_mv -f -- =( COMPLETE=zsh jj ) "$TMPPREFIX"
+  local TMPPREFIX="$ZSH_CACHE_DIR/completions/._jj"
+  zf_mv -f -- =( COMPLETE=zsh jj ) "$ZSH_CACHE_DIR/completions/_jj"
 } &|
 
 function __jj_prompt_jj() {
@@ -70,6 +70,7 @@ alias jjgfa='jj git fetch --all-remotes'
 alias jjgi='jj git init'
 alias jjgp='jj git push'
 alias jjgpa='jj git push --all'
+alias jjgpb='jj git push --bookmark'
 alias jjgpd='jj git push --deleted'
 alias jjgpt='jj git push --tracked'
 alias jjgrl='jj git remote list'

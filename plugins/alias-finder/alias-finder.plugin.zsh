@@ -1,5 +1,5 @@
 alias-finder() {
-  local cmd=" " exact="" longer="" cheaper="" wordEnd="'?$" finder="" filter=""
+  local c="" cmd=" " exact="" longer="" cheaper="" wordEnd="'?$" finder="" filter="" cmdLen=""
 
   # build command and options
   for c in "$@"; do
@@ -19,11 +19,15 @@ alias-finder() {
   zstyle -t ':omz:plugins:alias-finder' cheaper && cheaper=true
 
   # format cmd for grep
-  ## - replace newlines with spaces
+  ## - replace newlines and multiple spaces with one space
   ## - trim both ends
-  ## - replace multiple spaces with one space
   ## - add escaping character to special characters
-  cmd=$(echo -n "$cmd" | tr '\n' ' ' | xargs | tr -s '[:space:]' | sed 's/[].\|$(){}?+*^[]/\\&/g')
+  setopt localoptions extendedglob
+  cmd=${cmd//[[:space:]]##/ }
+  cmd=${cmd# }
+  cmd=${cmd% }
+  local esc_pattern='(#m)[][.\\|$(){}?+*^]' MATCH MBEGIN MEND
+  cmd=${cmd//${~esc_pattern}/\\$MATCH}
 
   if [[ $longer == true ]]; then
     wordEnd="" # remove wordEnd to find longer aliases
@@ -35,7 +39,7 @@ alias-finder() {
 
     # make filter to find only shorter results than current cmd
     if [[ $cheaper == true ]]; then
-      cmdLen=$(echo -n "$cmd" | wc -c)
+      cmdLen=${#cmd}
       if [[ $cmdLen -le 1 ]]; then
         return
       fi
@@ -61,9 +65,20 @@ alias-finder() {
 
 preexec_alias-finder() {
   # TODO: Remove backward compatibility (other than zstyle form)
-  zstyle -t ':omz:plugins:alias-finder' autoload && alias-finder $1 || if [[ $ZSH_ALIAS_FINDER_AUTOMATIC = true ]]; then
-    alias-finder $1
+  zstyle -t ':omz:plugins:alias-finder' autoload || [[ $ZSH_ALIAS_FINDER_AUTOMATIC = true ]] || return
+
+  # $3 has aliases expanded, so `k get pods` can suggest `kgp`
+  local -a words=(${(z)1}) found=(${(f)"$(alias-finder $3)"}) keep
+  local used=${aliases[$words[1]]} line
+
+  # If an alias was typed, only suggest aliases that cover more of the command
+  if [[ -n "$used" ]]; then
+    for line in $found; do
+      (( ${#${(Q)line#*=}} > ${#used} )) && keep+=("$line")
+    done
+    found=($keep)
   fi
+  (( $#found )) && print -rl -- $found
 }
 
 autoload -U add-zsh-hook
