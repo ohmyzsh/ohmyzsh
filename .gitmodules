@@ -1,0 +1,3 @@
+[submodule "plugins/zsh-autocomplete"]
+	path = plugins/zsh-autocomplete
+	url = https://github.com/marlonrichert/zsh-autocomplete.git
