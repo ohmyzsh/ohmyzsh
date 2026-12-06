@@ -24,6 +24,7 @@ typeset -g VI_MODE_CURSOR_INSERT=${VI_MODE_CURSOR_INSERT:=6}
 typeset -g VI_MODE_CURSOR_OPPEND=${VI_MODE_CURSOR_OPPEND:=0}
 
 typeset -g VI_KEYMAP=${VI_KEYMAP:=main}
+typeset -gi _OMZ_VI_VISUAL_REGION=0
 
 function _vi-mode-set-cursor-shape-for-keymap() {
   [[ "$VI_MODE_SET_CURSOR" = true ]] || return 0
@@ -48,15 +49,24 @@ if is-at-least 5.3; then
   # Visual mode doesn't change $KEYMAP, it only activates the region, so
   # zle-keymap-select never runs when it starts or ends
   function _vi-mode-zle-line-pre-redraw() {
+    local keymap=$KEYMAP
+    local -i visual_region=0
     if [[ "$KEYMAP" = vicmd ]] && (( REGION_ACTIVE )); then
-      [[ "$VI_KEYMAP" != visual ]] || return 0
-      typeset -g VI_KEYMAP=visual
-    elif [[ "$VI_KEYMAP" = visual ]]; then
-      typeset -g VI_KEYMAP=$KEYMAP
-    else
+      keymap=visual
+      visual_region=$REGION_ACTIVE
+    fi
+    if [[ "$VI_KEYMAP" = "$keymap" ]] && (( _OMZ_VI_VISUAL_REGION == visual_region )); then
       return 0
     fi
-    _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
+
+    _OMZ_VI_VISUAL_REGION=$visual_region
+    if [[ "$VI_KEYMAP" != "$keymap" ]]; then
+      typeset -g VI_KEYMAP=$keymap
+      _vi-mode-set-cursor-shape-for-keymap "$VI_KEYMAP"
+    fi
+    if _vi-mode-should-reset-prompt; then
+      zle reset-prompt
+    fi
   }
   autoload -Uz add-zle-hook-widget
   add-zle-hook-widget zle-line-pre-redraw _vi-mode-zle-line-pre-redraw
@@ -214,7 +224,19 @@ fi
 typeset -g MODE_INDICATOR=${MODE_INDICATOR:='%B%F{red}<%b<<%f'}
 
 function vi_mode_prompt_info() {
-  echo "${${VI_KEYMAP/vicmd/$MODE_INDICATOR}/(main|viins)/$INSERT_MODE_INDICATOR}"
+  case "$VI_KEYMAP" in
+    vicmd) print -r -- "$MODE_INDICATOR" ;;
+    main|viins) print -r -- "${INSERT_MODE_INDICATOR-}" ;;
+    visual)
+      # ZLE marks linewise selections with REGION_ACTIVE=2.
+      if (( _OMZ_VI_VISUAL_REGION == 2 )); then
+        print -r -- "${VISUAL_LINE_MODE_INDICATOR-visual line}"
+      else
+        print -r -- "${VISUAL_MODE_INDICATOR-visual}"
+      fi
+      ;;
+    *) print -r -- "$VI_KEYMAP" ;;
+  esac
 }
 
 # define right prompt, if it wasn't defined by a theme
