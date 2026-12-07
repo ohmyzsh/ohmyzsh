@@ -15,14 +15,17 @@ function ansible-role-init() {
 }
 
 # Alias
-alias a='ansible '
-alias aconf='ansible-config '
-alias acon='ansible-console '
-alias aver='ansible-version'
 alias arinit='ansible-role-init'
-alias aplaybook='ansible-playbook '
-alias ainv='ansible-inventory '
+alias aver='ansible-version'
+
+alias a='ansible '
+alias acon='ansible-console '
+alias aconf='ansible-config '
 alias adoc='ansible-doc '
 alias agal='ansible-galaxy '
+alias ainv='ansible-inventory '
+alias aplaybook='ansible-playbook ' # this long version of the playbook alias is kept for backwards compatibility
+alias aplb='ansible-playbook ' # cannot use aplay because of collision with 'aplay' command for playing audio files
 alias apull='ansible-pull '
-alias aval='ansible-vault'
+alias ates='ansible-test '
+alias aval='ansible-vault '
