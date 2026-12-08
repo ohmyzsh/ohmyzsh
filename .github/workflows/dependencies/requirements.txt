@@ -3,5 +3,5 @@ charset-normalizer==3.5.3
 idna==3.20
 PyYAML==6.0.4
 requests==2.34.2
-semver==3.1.3
+semver==3.2.0
 urllib3==2.8.0
