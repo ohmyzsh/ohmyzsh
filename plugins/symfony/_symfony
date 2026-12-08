@@ -1,0 +1,59 @@
+#compdef console app/console bin/console
+
+# Symfony console completion.
+#
+# Command names are read from `list --raw --no-ansi` only while completing the
+# command name. Arguments use file completion without booting the application.
+
+local curcontext="$curcontext" state ret=1
+local console console_path command_list
+local -a console_cmd console_commands
+
+_arguments -C \
+    '1: :->cmds' \
+    '*:: :->args' && ret=0
+
+case $state in
+    cmds)
+        if console=$(_symfony_console); then
+            console_path=${console##* }
+            if [[ -f $console_path ]]; then
+                console_cmd=(${(z)console})
+                if command_list=$(SHELL_VERBOSITY=0 "${console_cmd[@]}" list --raw --no-ansi 2>/dev/null) &&
+                    [[ -n $command_list ]]; then
+                    console_commands=("${(@f)command_list}")
+                    console_commands=(${console_commands[@]%%[[:space:]]*})
+                    console_commands=(${console_commands:#})
+                fi
+            fi
+        fi
+
+        if (( ${#console_commands} )); then
+            compadd -- "${console_commands[@]}"
+            return $?
+        fi
+
+        # Fallback when the console is missing, fails, or prints nothing.
+        local -a fallback_commands=(
+            cache:clear
+            cache:warmup
+            server:run
+            debug:router
+            debug:container
+            generate:bundle
+            generate:controller
+            generate:command
+            doctrine:generate:entity
+            doctrine:schema:update
+            doctrine:database:create
+        )
+        compadd -- "${fallback_commands[@]}"
+        ret=0
+        ;;
+    args)
+        _files
+        ret=$?
+        ;;
+esac
+
+return ret
