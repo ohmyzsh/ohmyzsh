@@ -1,4 +1,10 @@
 alias-finder() {
+  _omz_alias_finder "" "$@"
+}
+
+_omz_alias_finder() {
+  local used_alias=$1
+  shift
   local c="" cmd=" " exact="" longer="" cheaper="" wordEnd="'?$" finder="" filter="" cmdLen=""
 
   # build command and options
@@ -33,6 +39,18 @@ alias-finder() {
     wordEnd="" # remove wordEnd to find longer aliases
   fi
 
+  local definitions="$(alias)"
+  # Keep only longer expansions before matching, so the final search can
+  # still detect the terminal and color its output.
+  if [[ -n "$used_alias" ]]; then
+    local -a candidates
+    local line
+    for line in ${(f)definitions}; do
+      (( ${#${(Q)line#*=}} > ${#used_alias} )) && candidates+=("$line")
+    done
+    definitions="${(F)candidates}"
+  fi
+
   # find with alias and grep, removing last word each time until no more words
   while [[ $cmd != "" ]]; do
     finder="'?$cmd$wordEnd"
@@ -48,9 +66,9 @@ alias-finder() {
     fi
 
     if (( $+commands[rg] )); then
-      alias | rg "$filter" | rg "=$finder"
+      rg --color=never "$filter" <<< "$definitions" | rg "=$finder"
     else
-      alias | grep -E "$filter" | grep -E "=$finder"
+      grep -E "$filter" <<< "$definitions" | grep -E "=$finder"
     fi
 
     if [[ $exact == true ]]; then
@@ -67,18 +85,9 @@ preexec_alias-finder() {
   # TODO: Remove backward compatibility (other than zstyle form)
   zstyle -t ':omz:plugins:alias-finder' autoload || [[ $ZSH_ALIAS_FINDER_AUTOMATIC = true ]] || return
 
-  # $3 has aliases expanded, so `k get pods` can suggest `kgp`
-  local -a words=(${(z)1}) found=(${(f)"$(alias-finder $3)"}) keep
-  local used=${aliases[$words[1]]} line
-
-  # If an alias was typed, only suggest aliases that cover more of the command
-  if [[ -n "$used" ]]; then
-    for line in $found; do
-      (( ${#${(Q)line#*=}} > ${#used} )) && keep+=("$line")
-    done
-    found=($keep)
-  fi
-  (( $#found )) && print -rl -- $found
+  # $3 has aliases expanded, so `k get pods` can suggest `kgp`.
+  local -a words=(${(z)1})
+  _omz_alias_finder "${aliases[$words[1]]}" $3
 }
 
 autoload -U add-zsh-hook
