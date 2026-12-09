@@ -13,8 +13,6 @@ plugins=(... ansible)
 
 | Command                                    | Description                                             |
 | :----------------------------------------- | :------------------------------------------------------ |
-| `ansible-role-init <role name>` / `arinit` | Creates the Ansible Role as per Ansible Galaxy standard |
-| `ansible-version` / `aver`                 | Show the version on ansible installed in this host      |
 | `a`                                        | command `ansible`                                       |
 | `acon`                                     | command `ansible-console`                               |
 | `aconf`                                    | command `ansible-config`                                |
