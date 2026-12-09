@@ -9,7 +9,7 @@ function copypath {
 
   # Copy the absolute path without resolving symlinks
   # If clipcopy fails, exit the function with an error
-  print -n "${file:a}" | clipcopy || return 1
+  print -rn -- "${file:a}" | clipcopy || return 1
 
-  echo ${(%):-"%B${file:a}%b copied to clipboard."}
+  print -r -- "${(%):-%B}${file:a}${(%):-%b} copied to clipboard."
 }
