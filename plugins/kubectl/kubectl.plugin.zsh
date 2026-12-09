@@ -172,6 +172,11 @@ alias kepvc='kubectl edit pvc'
 alias kdpvc='kubectl describe pvc'
 alias kdelpvc='kubectl delete pvc'
 
+# Endpoints management.
+alias kgep='kubectl get endpoints'
+alias kgepa='kubectl get endpoints --all-namespaces'
+alias kdep='kubectl describe endpoints'
+
 # Service account management.
 alias kdsa="kubectl describe sa"
 alias kdelsa="kubectl delete sa"
