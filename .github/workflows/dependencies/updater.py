@@ -299,16 +299,76 @@ Check out the [list of changes]({status["compare_url"]}).
         DependencyStore.write_store(DEPS_YAML_FILE, dep_yaml)
 
     def __apply_upstream_changes(self, ref: str) -> None:
+        path = os.path.abspath(self.path)
+        repo_dir = os.path.join(TMP_DIR, self.values["repo"])
+
+        # Remove the files vendored from the previous version, so that files
+        # deleted upstream do not stay behind. Files of our own are kept.
+        previous = self.__previous_files()
+        if previous is not None:
+            try:
+                for file in previous["files"]:
+                    file_path = os.path.join(path, file)
+                    if os.path.islink(file_path) or os.path.isfile(file_path):
+                        os.remove(file_path)
+            except OSError as e:
+                raise shutil.Error(f"Error removing previous files: {e}") from e
+
+        self.__copy_upstream(ref, repo_dir, path)
+
+        # Remove directories of the previous version left empty
+        if previous is not None:
+            try:
+                for directory in sorted(previous["dirs"], reverse=True):
+                    dir_path = os.path.join(path, directory)
+                    if os.path.isdir(dir_path) and not os.listdir(dir_path):
+                        os.rmdir(dir_path)
+            except OSError as e:
+                raise shutil.Error(f"Error removing previous directories: {e}") from e
+
+    def __previous_files(self) -> Optional[dict[str, set[str]]]:
+        """
+        Returns the files and directories that the recorded version vendored,
+        relative to the dependency path, or `None` if they can't be known.
+        """
+        ref = self.values["version"].removeprefix("tag:")
+        repo_dir = os.path.join(TMP_DIR, "previous", self.values["repo"])
+        render_dir = f"{repo_dir}.render"
+
+        if os.path.exists(render_dir):
+            shutil.rmtree(render_dir)
+
+        print(f"Listing files vendored from version {ref}", file=sys.stderr)
+        try:
+            self.__copy_upstream(ref, repo_dir, render_dir, check_postcopy=False)
+        except (CommandRunner.Exception, shutil.Error) as e:
+            print(
+                f"Warning: not removing files deleted upstream, could not list the files of version {ref}: {e}",
+                file=sys.stderr,
+            )
+            return None
+
+        files: set[str] = set()
+        dirs: set[str] = set()
+        for root, dirnames, filenames in os.walk(render_dir):
+            rel_root = os.path.relpath(root, render_dir)
+            for name in dirnames:
+                dirs.add(os.path.normpath(os.path.join(rel_root, name)))
+            for name in filenames:
+                files.add(os.path.normpath(os.path.join(rel_root, name)))
+
+        return {"files": files, "dirs": dirs}
+
+    def __copy_upstream(
+        self, ref: str, repo_dir: str, path: str, check_postcopy: bool = True
+    ) -> None:
         # Patterns to ignore in copying files from upstream repo
         GLOBAL_IGNORE = [".git", ".github", ".gitignore"]
 
-        path = os.path.abspath(self.path)
         precopy = self.values.get("precopy")
         postcopy = self.values.get("postcopy")
 
-        repo = self.values["repo"]
-        remote_url = f"https://github.com/{repo}.git"
-        repo_dir = os.path.join(TMP_DIR, repo)
+        remote_url = f"https://github.com/{self.values['repo']}.git"
 
         # Clone repository
         Git.clone(remote_url, ref, repo_dir, reclone=True)
@@ -332,16 +392,27 @@ Check out the [list of changes]({status["compare_url"]}).
             ignore=shutil.ignore_patterns(*GLOBAL_IGNORE),
         )
 
-        # Run postcopy on our repository
+        # Run postcopy on the copied files
         if postcopy is not None:
             print("Running postcopy script:", end="\n  ", file=sys.stderr)
             print(
                 postcopy.replace("\n", "\n  ", postcopy.count("\n") - 1),
                 file=sys.stderr,
             )
-            CommandRunner.run_or_fail(
-                ["bash", "-c", postcopy], cwd=path, stage="Postcopy"
-            )
+            try:
+                CommandRunner.run_or_fail(
+                    ["bash", "-c", postcopy], cwd=path, stage="Postcopy"
+                )
+            except CommandRunner.Exception as e:
+                # The previous version is copied without our own files, which
+                # some postcopy scripts use, so their failure is expected there
+                if check_postcopy:
+                    raise
+                print(
+                    f"Ignoring postcopy failure with exit code {e.returncode}",
+                    file=sys.stderr,
+                )
+                print(e.stderr, file=sys.stderr)
 
 
 class Git:
