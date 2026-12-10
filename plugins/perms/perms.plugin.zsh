@@ -7,12 +7,12 @@
 
 # Set all files' permissions to 644 recursively in a directory
 function set644 {
-	find "${@:-.}" -type f ! -perm 644 -print0 | xargs -0 chmod 644
+	find "${@:-.}" -type f ! -perm 644 -exec chmod 644 {} +
 }
 
 # Set all directories' permissions to 755 recursively in a directory
 function set755 {
-	find "${@:-.}" -type d ! -perm 755 -print0 | xargs -0 chmod 755
+	find "${@:-.}" -type d ! -perm 755 -exec chmod 755 {} +
 }
 
 ### Functions
@@ -61,21 +61,18 @@ EOF
     return 1
   fi
 
-  # This xargs form is faster than -exec chmod <N> {} \; but will encounter
+  # The -exec ... {} + form is faster than -exec ... {} \; but will encounter
   # issues if the directories themselves have permissions such that you can't
   # recurse in to them. If that happens, just rerun this a few times.
   exit_status=0;
   if [[ $use_slow == true ]]; then
     # Process directories first so non-traversable ones are fixed as we go
-    find "$target" -type d ! -perm 755 -exec chmod $chmod_opts 755 {} \;
-    if [[ $? -ne 0 ]]; then exit_status=$?; fi
-    find "$target" -type f ! -perm 644 -exec chmod $chmod_opts 644 {} \;
-    if [[ $? -ne 0 ]]; then exit_status=$?; fi
+    # find ignores the status of -exec ... \;, so -exec false {} + reports failures
+    find "$target" -type d ! -perm 755 ! -exec chmod $chmod_opts 755 {} \; -exec false {} + || exit_status=$?
+    find "$target" -type f ! -perm 644 ! -exec chmod $chmod_opts 644 {} \; -exec false {} + || exit_status=$?
   else
-    find "$target" -type d ! -perm 755 -print0 | xargs -0 chmod $chmod_opts 755
-    if [[ $? -ne 0 ]]; then exit_status=$?; fi
-    find "$target" -type f ! -perm 644 -print0 | xargs -0 chmod $chmod_opts 644
-    if [[ $? -ne 0 ]]; then exit_status=$?; fi
+    find "$target" -type d ! -perm 755 -exec chmod $chmod_opts 755 {} + || exit_status=$?
+    find "$target" -type f ! -perm 644 -exec chmod $chmod_opts 644 {} + || exit_status=$?
   fi
   echo "Complete"
   return $exit_status
