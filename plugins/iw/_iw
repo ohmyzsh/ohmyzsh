@@ -136,7 +136,7 @@ _iw() {
     cache_ver=${_l2#\# version: }
   fi
 
-  if [[ $cache_ver != $current_version ]]; then
+  if [[ -f "$cache_file" ]] || [[ $cache_ver != $current_version ]]; then
     _iw_build_cache "${service}" "$current_version" "$cache_file"
   fi
 
