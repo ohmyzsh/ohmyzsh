@@ -15,25 +15,31 @@ plugins=(... opentofu)
 
 ## Aliases
 
-| Alias  | Command                      |
-|--------|------------------------------|
-| `tt`   | `tofu`                       |
-| `tta`  | `tofu apply`                 |
-| `tta!` | `tofu apply -auto-approve`   |
-| `ttc`  | `tofu console`               |
-| `ttd`  | `tofu destroy`               |
-| `ttd!` | `tofu destroy -auto-approve` |
-| `ttf`  | `tofu fmt`                   |
-| `ttfr` | `tofu fmt -recursive`        |
-| `tti`  | `tofu init`                  |
-| `tto`  | `tofu output`                |
-| `ttp`  | `tofu plan`                  |
-| `ttv`  | `tofu validate`              |
-| `tts`  | `tofu state`                 |
-| `ttsh` | `tofu show`                  |
-| `ttr`  | `tofu refresh`               |
-| `ttt`  | `tofu test`                  |
-| `ttws` | `tofu workspace`             |
+| Alias   | Command                                |
+|---------|----------------------------------------|
+| `tt`    | `tofu`                                 |
+| `tta`   | `tofu apply`                           |
+| `tta!`  | `tofu apply -auto-approve`             |
+| `ttap`  | `tofu apply -parallelism=1`            |
+| `ttapp` | `tofu apply tfplan`                    |
+| `ttc`   | `tofu console`                         |
+| `ttd`   | `tofu destroy`                         |
+| `ttd!`  | `tofu destroy -auto-approve`           |
+| `ttf`   | `tofu fmt`                             |
+| `ttfr`  | `tofu fmt -recursive`                  |
+| `tti`   | `tofu init`                            |
+| `ttir`  | `tofu init -reconfigure`               |
+| `ttiu`  | `tofu init -upgrade`                   |
+| `ttiur` | `tofu init -upgrade -reconfigure`      |
+| `tto`   | `tofu output`                          |
+| `ttp`   | `tofu plan`                            |
+| `ttpo`  | `tofu plan -out tfplan`                |
+| `ttv`   | `tofu validate`                        |
+| `tts`   | `tofu state`                           |
+| `ttsh`  | `tofu show`                            |
+| `ttr`   | `tofu refresh`                         |
+| `ttt`   | `tofu test`                            |
+| `ttws`  | `tofu workspace`                       |
 
 
 ## Prompt functions
