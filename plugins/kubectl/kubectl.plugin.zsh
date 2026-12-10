@@ -31,7 +31,7 @@ alias kapk='kubectl apply -k'
 # Drop into an interactive terminal on a container
 alias keti='kubectl exec -t -i'
 
-# Manage configuration quickly to switch contexts between local, dev ad staging.
+# Manage configuration quickly to switch contexts between local, dev and staging.
 alias kcuc='kubectl config use-context'
 alias kcsc='kubectl config set-context'
 alias kcdc='kubectl config delete-context'
@@ -47,6 +47,8 @@ alias kdelf='kubectl delete -f'
 alias kdelk='kubectl delete -k'
 alias kge='kubectl get events --sort-by=".lastTimestamp"'
 alias kgew='kubectl get events --sort-by=".lastTimestamp" --watch'
+alias kg='kubectl get'
+alias kd='kubectl describe'
 
 # Pod management.
 alias kgp='kubectl get pods'
@@ -83,6 +85,7 @@ alias kens='kubectl edit namespace'
 alias kdns='kubectl describe namespace'
 alias kdelns='kubectl delete namespace'
 alias kcn='kubectl config set-context --current --namespace'
+alias kcgetns="kubectl config view --minify -o 'jsonpath={.contexts[0].context.namespace}'"
 
 # ConfigMap management
 alias kgcm='kubectl get configmaps'
@@ -156,6 +159,7 @@ alias kcp='kubectl cp'
 # Node Management
 alias kgno='kubectl get nodes'
 alias kgnosl='kubectl get nodes --show-labels'
+alias kgnow='kubectl get nodes --watch'
 alias keno='kubectl edit node'
 alias kdno='kubectl describe node'
 alias kdelno='kubectl delete node'
@@ -167,6 +171,11 @@ alias kgpvcw='kgpvc --watch'
 alias kepvc='kubectl edit pvc'
 alias kdpvc='kubectl describe pvc'
 alias kdelpvc='kubectl delete pvc'
+
+# Endpoints management.
+alias kgep='kubectl get endpoints'
+alias kgepa='kubectl get endpoints --all-namespaces'
+alias kdep='kubectl describe endpoints'
 
 # Service account management.
 alias kdsa="kubectl describe sa"

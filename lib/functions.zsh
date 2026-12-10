@@ -231,7 +231,7 @@ function omz_urlencode() {
         url_str+="$byte"
       else
         ord=$(( [##16] #byte ))
-        url_str+="%$ord"
+        url_str+="%${(l:2::0:)ord}"
       fi
     fi
   done
