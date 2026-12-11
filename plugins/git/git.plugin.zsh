@@ -1,6 +1,34 @@
 # Git version checking
 autoload -Uz is-at-least
-git_version="${${(As: :)$(git version 2>/dev/null)}[3]}"
+# Running `git version` forks on every startup, so cache the result for a day
+# in $ZSH_CACHE_DIR, keyed on the resolved git binary's path and mtime.
+# Run the fallback outside this function so its locals cannot shadow wrapper variables.
+() {
+  # Shell overrides and relative PATH entries can make the command hash
+  # differ from the Git that Zsh actually runs.
+  (( $+functions[git] || $+aliases[git] || $+galiases[git] || ${path[(I)(|[^/]*)]} )) && return 1
+
+  local cache="$ZSH_CACHE_DIR/git-version" git_path="${commands[git]:+${commands[git]:A}}" key magic
+  local -a stat lines
+  # Shims and the macOS developer-tool dispatcher can select a different Git.
+  [[ "${git_path:t:r}" = 'git' ]] || return 1
+  [[ "$OSTYPE" == darwin* && "$git_path" = /usr/bin/git ]] && return 1
+  read -r -k 2 -u 0 magic 2>/dev/null < "$git_path" || return 1
+  [[ "$magic" = '#!' ]] && return 1
+  zmodload -F zsh/stat b:zstat && zstat -A stat +mtime -- "$git_path" 2>/dev/null || return 1
+  key="$git_path $stat[1]"
+
+  lines=("$cache"(Nm-1))
+  (( $#lines )) && lines=("${(@f)$(<"$cache")}")
+  if [[ "$lines[1]" = "$key" && "$lines[2]" == <->.<->* ]]; then
+    git_version="$lines[2]"
+    return 0
+  fi
+
+  git_version="${${(As: :)$(git version 2>/dev/null)}[3]}"
+  [[ ! -w "$ZSH_CACHE_DIR" ]] || print -rl -- "$key" "$git_version" >| "$cache"
+  return 0
+} || git_version="${${(As: :)$(git version 2>/dev/null)}[3]}"
 
 #
 # Functions Current
@@ -116,10 +144,12 @@ alias ggpur='ggu'
 alias g='git'
 alias ga='git add'
 alias gaa='git add --all'
+alias gan='git add --intent-to-add'
+alias ganpa='git add --intent-to-add . && git add --patch'
 alias gapa='git add --patch'
 alias gau='git add --update'
 alias gav='git add --verbose'
-alias gwip='git add -A; git rm $(git ls-files --deleted) 2> /dev/null; git commit --no-verify --no-gpg-sign --message "--wip-- [skip ci]"'
+alias gwip='git add -A; git commit --no-verify --no-gpg-sign --message "--wip-- [skip ci]"'
 alias gam='git am'
 alias gama='git am --abort'
 alias gamc='git am --continue'
@@ -378,6 +408,7 @@ alias gru='git reset --'
 alias grhh='git reset --hard'
 alias grhk='git reset --keep'
 alias grhs='git reset --soft'
+alias grpa='git reset --patch'
 alias gpristine='git reset --hard && git clean --force -dfx'
 alias gwipe='git reset --hard && git clean --force -df'
 alias groh='git reset origin/$(git_current_branch) --hard'
@@ -410,6 +441,7 @@ alias gss='git status --short'
 alias gsb='git status --short --branch'
 alias gsnut='git status --untracked-files=no'
 alias gsi='git submodule init'
+alias gsms='git submodule status'
 alias gsu='git submodule update'
 alias gsuri='git submodule update --recursive --init'
 alias gsd='git svn dcommit'
