@@ -474,12 +474,9 @@ __git_ps1 ()
 
 		if [ -n "$b" ]; then
 			:
-		# Prefer symbolic-ref short name resolution (works well with worktrees)
-		elif symref_short="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" && [ -n "$symref_short" ]; then
-			b="$symref_short"
 		elif [ -h "$g/HEAD" ]; then
 			# symlink symbolic ref
-			b="$(git symbolic-ref --short HEAD 2>/dev/null)"
+			b="$(git symbolic-ref HEAD 2>/dev/null)"
 		else
 			local head=""
 			if ! __git_eread "$g/HEAD" head; then
@@ -487,6 +484,13 @@ __git_ps1 ()
 			fi
 			# is it a symbolic ref?
 			b="${head#ref: }"
+			if [ "$b" = "refs/heads/.invalid" ]; then
+				# reftable keeps the real HEAD in the ref store; an empty
+				# result means HEAD is detached
+				local symref=""
+				symref="$(git symbolic-ref --quiet HEAD 2>/dev/null)"
+				b="${symref:-$head}"
+			fi
 			if [ "$head" = "$b" ]; then
 				detached=yes
 				b="$(
