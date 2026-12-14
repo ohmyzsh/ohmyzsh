@@ -1,9 +1,9 @@
-# Symfony
+# Symfony6
 
-This plugin provides native completion for [Symfony](https://symfony.com/), but requires at least Symfony 6.2.
+This plugin is deprecated. Use the [symfony plugin](../symfony) instead:
 
-To use it add `symfony6` to the plugins array in your zshrc file.
-
-```bash
-plugins=(... symfony6)
+```zsh
+plugins=(... symfony)
 ```
+
+This compatibility loader only sources `symfony`, which provides the completion and the `sf*` aliases.
