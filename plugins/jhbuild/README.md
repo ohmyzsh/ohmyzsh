@@ -32,31 +32,3 @@ plugins=(... jhbuild)
 | `jhun`  | `jhbuild uninstall`       |
 | `jhsh`  | `jhbuild shell`           |
 | `jht`   | `jhbuild tinderbox`       |
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
