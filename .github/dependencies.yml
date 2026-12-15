@@ -26,7 +26,9 @@ dependencies:
       test -e zsh-history-substring-search.zsh && mv zsh-history-substring-search.zsh history-substring-search.zsh
     postcopy: |
       set -e
-      test -e dependencies/OMZ-README.md && cat dependencies/OMZ-README.md >> README.md
+      if test -e dependencies/OMZ-README.md; then
+        cat dependencies/OMZ-README.md >> README.md
+      fi
   plugins/kube-ps1:
     repo: jonmosco/kube-ps1
     branch: master
