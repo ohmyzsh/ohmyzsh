@@ -15,13 +15,3 @@ plugins=(... kn)
 ## Contributors
 
 + [btannous](https://github.com/btannous) - Plugin Author
-
-
-
-
-
-
-
-
-
-
