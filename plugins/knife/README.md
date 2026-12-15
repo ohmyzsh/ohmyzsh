@@ -23,22 +23,3 @@ plugins=(... knife)
   `/path/to/my/.chef/knife.rb`. Only used if `$KNIFE_COOKBOOK_PATH` isn't set. If it exists,
   `$PWD/.chef/knife.rb` is used instead. Otherwise, if it's set, its value is used.
   **Default**: `$HOME/.chef/knife.rb`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
