@@ -28,7 +28,7 @@ open the Command Palette with `F1` or `Shift+Cmd+P`, then search for the followi
 
 > Shell Command: Install 'code' command in PATH
 
-[For VSCodium](https://github.com/VSCodium/vscodium/blob/master/DOCS.md#how-do-i-open-vscodium-from-the-terminal),
+[For VSCodium](https://github.com/VSCodium/vscodium/blob/master/docs/usage.md#terminal-support),
 open the Command Palette with `F1` or `Shift+Cmd+P`, then search for the following command:
 
 > Shell Command: Install 'codium' command in PATH
