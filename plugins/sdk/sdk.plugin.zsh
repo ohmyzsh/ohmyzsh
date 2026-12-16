@@ -1,83 +1,25 @@
-### SDKMAN Autocomplete for Oh My Zsh
+# Don't load SDKMAN if it is already initialised
+(( $+functions[sdk] )) && return
 
-# This is the output from sdkman. All the these options are supported at the
-# moment.
+# See https://sdkman.io/install
+if [[ -z "$SDKMAN_DIR" ]]; then
+  if [[ -f "$HOME/.sdkman/bin/sdkman-init.sh" ]]; then
+    export SDKMAN_DIR="$HOME/.sdkman"
+  elif (( $+commands[brew] )); then
+    # See https://github.com/sdkman/homebrew-tap
+    () {
+      local sdkman_homebrew="${HOMEBREW_PREFIX:-$(brew --prefix 2>/dev/null)}/opt/sdkman-cli/libexec"
+      if [[ -f "$sdkman_homebrew/bin/sdkman-init.sh" ]]; then
+        export SDKMAN_DIR="$sdkman_homebrew"
+      fi
+    }
+  fi
+fi
 
-# Usage: sdk <command> [candidate] [version]
-#        sdk offline <enable|disable>
-#
-#    commands:
-#        install   or i    <candidate> [version]
-#        uninstall or rm   <candidate> <version>
-#        list      or ls   [candidate]
-#        use       or u    <candidate> [version]
-#        default   or d    <candidate> [version]
-#        current   or c    [candidate]
-#        upgrade   or ug   [candidate]
-#        version   or v
-#        broadcast or b
-#        help      or h
-#        offline           [enable|disable]
-#        selfupdate        [force]
-#        update
-#        flush             <candidates|broadcast|archives|temp>
-#
-#    candidate  :  the SDK to install: groovy, scala, grails, gradle, kotlin, etc.
-#                  use list command for comprehensive list of candidates
-#                  eg: $ sdk list
-#
-#    version    :  where optional, defaults to latest stable if not provided
-#                  eg: $ sdk install groovy
+if [[ -z "$SDKMAN_DIR" ]] || [[ ! -f "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  return
+fi
 
-local _sdk_commands=(
-    install     i
-    uninstall   rm
-    list        ls
-    use         u
-    default     d
-    current     c
-    upgrade     ug
-    version     v
-    broadcast   b
-    help        h
-    offline
-    selfupdate
-    update
-    flush
-)
-
-_listInstalledVersions() {
-  __sdkman_build_version_csv $1 | sed -e "s/,/ /g"
-}
-
-_listInstallableVersions() {
-  # Remove local (+) and installed (*) versions from the list
-  __sdkman_list_versions $1 | sed -e '/^[^ ]/d;s/[+*] [^ ]\+//g;s/>//g'
-}
-
-_listAllVersion() {
-  # Remove (*), (+), and (>) characters from the list
-  __sdkman_list_versions $1 | sed -e '/^[^ ]/d;s/[*+>] //g'
-}
-
-_sdk () {
-  case $CURRENT in
-    2)  compadd -- $_sdk_commands ;;
-    3)  case "$words[2]" in
-          i|install|rm|uninstall|ls|list|u|use|d|default|c|current|ug|upgrade)
-                      compadd -- $SDKMAN_CANDIDATES ;;
-          offline)    compadd -- enable disable ;;
-          selfupdate) compadd -- force ;;
-          flush)      compadd -- candidates broadcast archives temp ;;
-        esac
-        ;;
-    4)  case "$words[2]" in
-          rm|uninstall|d|default) compadd -- $(_listInstalledVersions $words[3]) ;;
-          i|install)              compadd -- $(_listInstallableVersions $words[3]) ;;
-          u|use)                  compadd -- $(_listAllVersion $words[3]) ;;
-        esac
-        ;;
-  esac
-}
-
-compdef _sdk sdk
+# sdkman-init.sh also loads SDKMAN's own completion when
+# `sdkman_auto_complete=true` is set in $SDKMAN_DIR/etc/config
+source "$SDKMAN_DIR/bin/sdkman-init.sh"

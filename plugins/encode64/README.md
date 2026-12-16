@@ -1,30 +1,20 @@
 # encode64
 
-Alias plugin for encoding or decoding using `base64` command
+Alias plugin for encoding or decoding using `base64` command.
+
+To use it, add `encode64` to the plugins array in your zshrc file:
+
+```zsh
+plugins=(... encode64)
+```
 
 ## Functions and Aliases
 
-| Function   | Alias | Description                    |
-| ---------- | ----- | ------------------------------ |
-| `encode64` | `e64` | Encodes given data to base64   |
-| `decode64` | `d64` | Decodes given data from base64 |
-
-## Enabling plugin
-
-1. Edit your `.zshrc` file and add `encode64` to the list of plugins:
-
-   ```sh
-   plugins=(
-     # ...other enabled plugins
-     encode64
-   )
-   ```
-
-2. Restart your terminal session or restart the shell:
-
-   ```sh
-   exec zsh
-   ```
+| Function       | Alias  | Description                            |
+| -------------- | ------ | -------------------------------------- |
+| `encode64`     | `e64`  | Encodes given data to base64           |
+| `encodefile64` | `ef64` | Encodes given file's content to base64 |
+| `decode64`     | `d64`  | Decodes given data from base64         |
 
 ## Usage and examples
 
@@ -48,6 +38,20 @@ Alias plugin for encoding or decoding using `base64` command
   b2gtbXktenNo==
   ```
 
+### Encoding a file
+
+Encode a file's contents to base64 and save output to text file.
+**NOTE:** Takes provided file and saves encoded content as new file with `.txt` extension
+
+- From parameter
+
+  ```console
+  $ encodefile64 oh-my-zsh
+  oh-my-zsh's content encoded in base64 and saved as oh-my-zsh.txt
+  $ ef64 "oh-my-zsh"
+  oh-my-zsh's content encoded in base64 and saved as oh-my-zsh.txt
+  ```
+
 ### Decoding
 
 - From parameter
@@ -64,6 +68,6 @@ Alias plugin for encoding or decoding using `base64` command
   ```console
   $ echo "b2gtbXktenNoCg==" | decode64
   oh-my-zsh
-  $ echo "b2gtbXktenNoCg==" | decode64
+  $ echo "b2gtbXktenNoCg==" | d64
   oh-my-zsh
   ```
