@@ -22,6 +22,7 @@ alias pup='poetry update'
 alias pvinf='poetry env info'
 alias pvoff='poetry config virtualenvs.create false'
 alias pvrm='poetry env remove'
+alias pvrma='poetry env remove --all'
 alias pvu='poetry env use'
 
 # Poetry 2.0 moved `poetry shell` to the poetry-plugin-shell plugin, so fall
