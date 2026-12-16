@@ -153,12 +153,12 @@ function port_pro() {
 
 # top10 of gain access to the ip address
 function accessip10() {
-  awk '{counts[$(11)]+=1}; END {for(url in counts) print counts[url], url}' "$(retlog "$1")"
+  awk '{print $1}' "$(retlog "$1")" | sort | uniq -c | sort -nr | head -n 10
 }
 
 # top20 of Most Visited file or page
 function visitpage20() {
-  awk '{print $11}' "$(retlog "$1")" | sort | uniq -c | sort -nr | head -n 20
+  awk '{print $7}' "$(retlog "$1")" | sort | uniq -c | sort -nr | head -n 20
 }
 
 # top100 of Page lists the most time-consuming (more than 60 seconds) as well as the corresponding page number of occurrences
