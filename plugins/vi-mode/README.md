@@ -11,16 +11,13 @@ plugins=(... vi-mode)
 ## Settings
 
 - `VI_MODE_RESET_PROMPT_ON_MODE_CHANGE`: controls whether the prompt is redrawn when
-  switching to a different input mode. If this is unset, the mode indicator will not
-  be updated when changing to a different mode.
-  Set it to `true` to enable it. For example:
+  switching to a different input mode. By default, the plugin redraws the prompt
+  if it contains `$(vi_mode_prompt_info)`. Set it to `true` to always redraw the
+  prompt on mode changes, or `false` to disable this behavior. For example:
 
   ```zsh
   VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
   ```
-
-  The default value is unset, unless `vi_mode_prompt_info` is used, in which case it'll
-  automatically be set to `true`.
 
 - `VI_MODE_SET_CURSOR`: controls whether the cursor style is changed when switching
   to a different input mode. Set it to `true` to enable it (default: unset):
@@ -37,6 +34,12 @@ plugins=(... vi-mode)
 - `INSERT_MODE_INDICATOR`: controls the string displayed when the shell is in insert mode.
   See [Mode indicators](#mode-indicators) for details.
 
+- `VISUAL_MODE_INDICATOR`: controls the string displayed when selecting characters.
+  See [Mode indicators](#mode-indicators) for details.
+
+- `VISUAL_LINE_MODE_INDICATOR`: controls the string displayed when selecting whole lines.
+  See [Mode indicators](#mode-indicators) for details.
+
 - `VI_MODE_DISABLE_CLIPBOARD`: If set, disables clipboard integration on yank/paste
 
 Clipboard integration keeps put widgets (`p`/`P`) in sync with the system
@@ -50,16 +53,19 @@ new external copy is picked up again immediately.
 
 ## Mode indicators
 
-*Normal mode* is indicated with a red `<<<` mark at the right prompt, when it
-hasn't been defined by theme, *Insert mode* is not displayed by default.
+The default right prompt shows a red `<<<` in normal mode and is blank in insert
+mode. In Zsh 5.3 and later, press `v` in normal mode to select characters and see
+`visual`, or `V` to select whole lines and see `visual line`.
 
-You can change these indicators by setting the `MODE_INDICATOR` (*Normal mode*) and
-`INSERT_MODE_INDICATORS` (*Insert mode*) variables.
-These settings support Prompt Expansion sequences. For example:
+Set the indicator variables to customize the labels. They support prompt
+expansion sequences. Set either visual indicator to an empty string to hide it.
+For example:
 
 ```zsh
 MODE_INDICATOR="%F{white}+%f"
 INSERT_MODE_INDICATOR="%F{yellow}+%f"
+VISUAL_MODE_INDICATOR="%F{cyan}VISUAL%f"
+VISUAL_LINE_MODE_INDICATOR="%F{cyan}VISUAL LINE%f"
 ```
 
 ### Adding mode indicators to your prompt
