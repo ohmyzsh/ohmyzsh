@@ -20,6 +20,7 @@ you would make is not already covered.
   - [Getting started](#getting-started)
   - [You have a solution](#you-have-a-solution)
   - [You have an addition](#you-have-an-addition)
+  - [Writing your PR description](#writing-your-pr-description)
 - [A note on AI-assisted contributions](#a-note-on-ai-assisted-contributions)
 - [Use the Search, Luke](#use-the-search-luke)
 - [Commit Guidelines](#commit-guidelines)
@@ -126,6 +127,34 @@ Because of this, from now on, we require that new aliases follow these condition
 This list is not exhaustive! Please remember that your alias will be in the machines of many people,
 so it should be justified why they should have it.
 
+### Writing your PR description
+
+Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to help people understand
+the purpose of your change before they reach the submission checklist. Keep answers
+short and proportional to the change; a sentence or two per section is often enough.
+
+Oh My Zsh should make the command line more delightful. Tell us whose day your
+change makes easier, clearer, or more enjoyable, and how. Scratching your own itch
+is a welcome starting point! Your change doesn't need to help everyone, but explain
+why it would be useful to others and belongs in the shared project. Link relevant
+requests or examples when you have them; otherwise, explain the expected benefit
+without claiming demand you haven't seen.
+
+For user-facing changes, include screenshots, a GIF, or a short video showing
+before/after behavior. For a new feature, demonstrate it in use. Label the examples,
+keep terminal text readable, and remove private information. For low-level or other
+non-visual changes, explain why a visual wouldn't be useful. If a demo is needed
+but you can't capture it yet, say so rather than marking it inapplicable.
+
+Describe the checks actually run and their results, relevant environment versions,
+and any testing gaps. Distinguish automated or agent-run checks from testing you
+personally performed. For documentation-only changes, describe what you checked.
+Only check the personal-testing item after you've done that testing yourself.
+
+For features and enhancements, tell us how you'll help users discover and use them.
+A plugin README update, a usage example, or sharing your demo are good ways to help.
+Be clear about what's included in the PR and what's planned for later.
+
 ## A note on AI-assisted contributions
 
 We'll admit it: AI tools can be pretty helpful for coding tasks, and we're not here to gatekeep how you get your work done. We use these tools ourselves! 🤖
@@ -149,6 +178,9 @@ Here's what we're looking for:
 The disclosure helps us know how much guidance to offer. If we're just reviewing AI output that you can't explain or improve, that changes the dynamic—and frankly, it's not a great use of anyone's time.
 
 As always, we reserve the right to decline any contribution. PRs that appear to be unreviewed AI output, or code the contributor can't explain, may be closed without extensive feedback.
+
+**For coding agents:** follow [AGENTS.md](AGENTS.md). It covers what to read
+before drafting a PR and how to keep the description grounded in evidence.
 
 ----
 

@@ -1,4 +1,10 @@
 alias-finder() {
+  _omz_alias_finder "" "$@"
+}
+
+_omz_alias_finder() {
+  local used_alias=$1
+  shift
   local c="" cmd=" " exact="" longer="" cheaper="" wordEnd="'?$" finder="" filter="" cmdLen=""
 
   # build command and options
@@ -19,14 +25,30 @@ alias-finder() {
   zstyle -t ':omz:plugins:alias-finder' cheaper && cheaper=true
 
   # format cmd for grep
-  ## - replace newlines with spaces
+  ## - replace newlines and multiple spaces with one space
   ## - trim both ends
-  ## - replace multiple spaces with one space
   ## - add escaping character to special characters
-  cmd=$(echo -n "$cmd" | tr '\n' ' ' | xargs | tr -s '[:space:]' | sed 's/[].\|$(){}?+*^[]/\\&/g')
+  setopt localoptions extendedglob
+  cmd=${cmd//[[:space:]]##/ }
+  cmd=${cmd# }
+  cmd=${cmd% }
+  local esc_pattern='(#m)[][.\\|$(){}?+*^]' MATCH MBEGIN MEND
+  cmd=${cmd//${~esc_pattern}/\\$MATCH}
 
   if [[ $longer == true ]]; then
     wordEnd="" # remove wordEnd to find longer aliases
+  fi
+
+  local definitions="$(alias)"
+  # Keep only longer expansions before matching, so the final search can
+  # still detect the terminal and color its output.
+  if [[ -n "$used_alias" ]]; then
+    local -a candidates
+    local line
+    for line in ${(f)definitions}; do
+      (( ${#${(Q)line#*=}} > ${#used_alias} )) && candidates+=("$line")
+    done
+    definitions="${(F)candidates}"
   fi
 
   # find with alias and grep, removing last word each time until no more words
@@ -35,7 +57,7 @@ alias-finder() {
 
     # make filter to find only shorter results than current cmd
     if [[ $cheaper == true ]]; then
-      cmdLen=$(echo -n "$cmd" | wc -c)
+      cmdLen=${#cmd}
       if [[ $cmdLen -le 1 ]]; then
         return
       fi
@@ -44,9 +66,9 @@ alias-finder() {
     fi
 
     if (( $+commands[rg] )); then
-      alias | rg "$filter" | rg "=$finder"
+      rg --color=never "$filter" <<< "$definitions" | rg "=$finder"
     else
-      alias | grep -E "$filter" | grep -E "=$finder"
+      grep -E "$filter" <<< "$definitions" | grep -E "=$finder"
     fi
 
     if [[ $exact == true ]]; then
@@ -61,9 +83,11 @@ alias-finder() {
 
 preexec_alias-finder() {
   # TODO: Remove backward compatibility (other than zstyle form)
-  zstyle -t ':omz:plugins:alias-finder' autoload && alias-finder $1 || if [[ $ZSH_ALIAS_FINDER_AUTOMATIC = true ]]; then
-    alias-finder $1
-  fi
+  zstyle -t ':omz:plugins:alias-finder' autoload || [[ $ZSH_ALIAS_FINDER_AUTOMATIC = true ]] || return
+
+  # $3 has aliases expanded, so `k get pods` can suggest `kgp`.
+  local -a words=(${(z)1})
+  _omz_alias_finder "${aliases[$words[1]]}" $3
 }
 
 autoload -U add-zsh-hook

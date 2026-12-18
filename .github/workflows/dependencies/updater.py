@@ -228,7 +228,7 @@ class Dependency:
                     branch = Git.checkout_or_create_branch(branch_name)
 
                     # Update dependency files
-                    self.__apply_upstream_changes(source_ref)
+                    removed_deleted = self.__apply_upstream_changes(source_ref)
 
                     if not Git.repo_is_clean():
                         # Update dependencies.yml file
@@ -251,7 +251,16 @@ class Dependency:
 
 Update for **{self.desc}**: update to version [{new_version}]({status["head_url"]}).
 Check out the [list of changes]({status["compare_url"]}).
-""",
+"""
+                                + (
+                                    ""
+                                    if removed_deleted
+                                    else """
+> [!WARNING]
+> Files deleted upstream could not be computed, so none were removed.
+> Check the list of changes for deleted files and remove them manually.
+"""
+                                ),
                             )
 
                     # Clean up repository
@@ -298,17 +307,90 @@ Check out the [list of changes]({status["compare_url"]}).
         dep_yaml = DependencyStore.update_dependency_version(self.path, new_version)
         DependencyStore.write_store(DEPS_YAML_FILE, dep_yaml)
 
-    def __apply_upstream_changes(self, ref: str) -> None:
+    def __apply_upstream_changes(self, ref: str) -> bool:
+        """
+        Copies the files of version `ref` into the dependency path.
+        Returns `True` if files of the recorded version deleted upstream
+        were removed, `False` if they couldn't be computed.
+        """
+        path = os.path.abspath(self.path)
+        repo_dir = os.path.join(TMP_DIR, self.values["repo"])
+
+        # Remove the files vendored from the recorded version, so that files
+        # deleted upstream do not stay behind. Files of our own are kept.
+        # Directories left empty are removed before copying, so that a file
+        # replacing a directory upstream is not copied into it.
+        previous = self.__previous_files()
+        if previous is not None:
+            try:
+                for file in previous["files"]:
+                    file_path = os.path.join(path, file)
+                    if os.path.islink(file_path) or os.path.isfile(file_path):
+                        os.remove(file_path)
+                for directory in sorted(previous["dirs"], reverse=True):
+                    dir_path = os.path.join(path, directory)
+                    if os.path.isdir(dir_path) and not os.listdir(dir_path):
+                        os.rmdir(dir_path)
+            except OSError as e:
+                raise shutil.Error(f"could not remove previous files: {e}") from e
+
+        self.__copy_upstream(ref, repo_dir, path)
+        return previous is not None
+
+    def __previous_files(self) -> Optional[dict[str, set[str]]]:
+        """
+        Returns the files and directories that the recorded version vendored,
+        relative to the dependency path, or `None` if they can't be known.
+
+        The recorded version is rebuilt with the current precopy and postcopy
+        scripts, so files that an older script vendored but the current one
+        doesn't are not listed, and must be removed manually.
+        """
+        ref = self.values["version"].removeprefix("tag:")
+        repo_dir = os.path.join(TMP_DIR, "previous", self.values["repo"])
+        render_dir = f"{repo_dir}.render"
+
+        if os.path.exists(render_dir):
+            shutil.rmtree(render_dir)
+
+        print(f"Listing files vendored from version {ref}", file=sys.stderr)
+        try:
+            self.__copy_upstream(ref, repo_dir, render_dir)
+
+            files: set[str] = set()
+            dirs: set[str] = set()
+            for root, dirnames, filenames in os.walk(render_dir):
+                rel_root = os.path.relpath(root, render_dir)
+                for name in dirnames:
+                    dirs.add(os.path.normpath(os.path.join(rel_root, name)))
+                for name in filenames:
+                    files.add(os.path.normpath(os.path.join(rel_root, name)))
+
+            return {"files": files, "dirs": dirs}
+        except (CommandRunner.Exception, shutil.Error) as e:
+            if isinstance(e, CommandRunner.Exception):
+                detail = f"{e.stage} command failed with exit code {e.returncode}"
+            else:
+                detail = str(e)
+            print(
+                f"Warning: not removing files deleted upstream, could not list the files of version {ref}: {detail}",
+                file=sys.stderr,
+            )
+            if isinstance(e, CommandRunner.Exception):
+                print(e.stderr, file=sys.stderr)
+            return None
+        finally:
+            shutil.rmtree(repo_dir, ignore_errors=True)
+            shutil.rmtree(render_dir, ignore_errors=True)
+
+    def __copy_upstream(self, ref: str, repo_dir: str, path: str) -> None:
         # Patterns to ignore in copying files from upstream repo
         GLOBAL_IGNORE = [".git", ".github", ".gitignore"]
 
-        path = os.path.abspath(self.path)
         precopy = self.values.get("precopy")
         postcopy = self.values.get("postcopy")
 
-        repo = self.values["repo"]
-        remote_url = f"https://github.com/{repo}.git"
-        repo_dir = os.path.join(TMP_DIR, repo)
+        remote_url = f"https://github.com/{self.values['repo']}.git"
 
         # Clone repository
         Git.clone(remote_url, ref, repo_dir, reclone=True)
@@ -332,7 +414,7 @@ Check out the [list of changes]({status["compare_url"]}).
             ignore=shutil.ignore_patterns(*GLOBAL_IGNORE),
         )
 
-        # Run postcopy on our repository
+        # Run postcopy on the copied files
         if postcopy is not None:
             print("Running postcopy script:", end="\n  ", file=sys.stderr)
             print(
