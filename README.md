@@ -603,6 +603,8 @@ Thank you so much!
   <img src="https://contrib.rocks/image?repo=ohmyzsh/ohmyzsh" width="100%"/>
 </a>
 
+<a href="https://world.zeroshot.sh/?style=world#replay/e048409b65244dd8bc4a3c6a"><img src="https://world.zeroshot.sh/media/e048409b65244dd8bc4a3c6a.jpg?style=world" alt="Map showing the plugins, themes and tools in Oh My Zsh" width="420"><br>Explore 17 years of Oh My Zsh on an interactive map</a>
+
 ## Follow Us
 
 We're on social media:
