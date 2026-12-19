@@ -6,7 +6,6 @@ This plugin sets up completion and aliases for [Deno](https://deno.land).
 
 | Alias | Full command     |
 | ----- | ---------------- |
-| dc    | deno compile     |
 | dca   | deno cache       |
 | dck   | deno check       |
 | dfmt  | deno fmt         |
