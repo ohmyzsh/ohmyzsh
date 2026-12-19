@@ -157,7 +157,7 @@ case $state in
           '*::file:_files'
           ;;
       (test)
-         _path_files -X "All tests" -g "test/**/*_test.exs" -g "apps/*/test/**/*_test.exs"
+         _files -g "*_test.exs"
          ;;
       (test.watch)
          _files
