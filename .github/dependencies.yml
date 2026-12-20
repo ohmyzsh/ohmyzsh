@@ -32,7 +32,7 @@ dependencies:
   plugins/kube-ps1:
     repo: jonmosco/kube-ps1
     branch: master
-    version: 7aaaeee5eaa29f920acd850ea63839d9f87b8ac5
+    version: 25d8f4f5e87411b5aa80fbe37127bb0345bae414
     precopy: |
       set -e
       find . ! -name kube-ps1.sh ! -name LICENSE ! -name README.md -delete
