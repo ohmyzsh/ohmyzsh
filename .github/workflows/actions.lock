@@ -30,6 +30,9 @@ workflows:
         - 'github/codeql-action@v4.39.5'
         - 'ossf/scorecard-action@v2.6.0'
         - 'step-security/harden-runner@v2.24.0'
+    '.github/workflows/zsh-compat.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'step-security/harden-runner@v2.24.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
