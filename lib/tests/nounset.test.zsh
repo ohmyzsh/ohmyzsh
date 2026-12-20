@@ -1,6 +1,8 @@
 #!/usr/bin/env zsh -df
 
-set -u
+set -eu
+
+unset PAGER LESS plugins
 
 export ZSH="${0:A:h:h:h}"
 export HOME="$(mktemp -d)"
