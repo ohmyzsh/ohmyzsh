@@ -192,13 +192,13 @@ _kube_ps1_symbol() {
       symbol="$(_kube_ps1_color_fg "${custom_symbol_color}")${k8s_glyph}${KUBE_PS1_RESET_COLOR}"
       ;;
     "oc")
-      symbol="$(_kube_ps1_color_fg ${oc_symbol_color})${oc_glyph}${KUBE_PS1_RESET_COLOR}"
+      symbol="$(_kube_ps1_color_fg "${oc_symbol_color}")${oc_glyph}${KUBE_PS1_RESET_COLOR}"
       ;;
     *)
       case "${_KUBE_PS1_SHELL}" in
         bash)
           if ((BASH_VERSINFO[0] >= 4)) && [[ $'\u2388' != "\\u2388" ]]; then
-            symbol="$(_kube_ps1_color_fg $custom_symbol_color)${symbol_default}${KUBE_PS1_RESET_COLOR}"
+            symbol="$(_kube_ps1_color_fg "${custom_symbol_color}")${symbol_default}${KUBE_PS1_RESET_COLOR}"
             symbol_img=$'\u2638\ufe0f'
           else
             symbol=$'\xE2\x8E\x88'
@@ -206,7 +206,7 @@ _kube_ps1_symbol() {
           fi
           ;;
         zsh)
-          symbol="$(_kube_ps1_color_fg $custom_symbol_color)${symbol_default}${KUBE_PS1_RESET_COLOR}"
+          symbol="$(_kube_ps1_color_fg "${custom_symbol_color}")${symbol_default}${KUBE_PS1_RESET_COLOR}"
           symbol_img="☸️"
           ;;
         *)
@@ -222,10 +222,17 @@ _kube_ps1_symbol() {
   fi
 }
 
-_kube_ps1_split_config() {
-  type setopt >/dev/null 2>&1 && setopt SH_WORD_SPLIT
-  local IFS=$1
-  echo $2
+_kube_ps1_config_files() {
+  local config_path="${KUBECONFIG:-${HOME}/.kube/config}"
+  _KUBE_PS1_CONFIG_FILES=()
+
+  if [[ "${_KUBE_PS1_SHELL}" == "zsh" ]]; then
+    # shellcheck disable=SC2296 # zsh-specific parameter expansion
+    _KUBE_PS1_CONFIG_FILES=("${(@s.:.)config_path}")
+  else
+    local IFS=:
+    read -r -a _KUBE_PS1_CONFIG_FILES <<< "${config_path}"
+  fi
 }
 
 _kube_ps1_file_newer_than() {
@@ -288,8 +295,9 @@ _kube_ps1_prompt_update() {
   # otherwise set it to ~/.kube/config
   local conf
   local config_file_cache
+  _kube_ps1_config_files
 
-  for conf in $(_kube_ps1_split_config : "${KUBECONFIG:-${HOME}/.kube/config}"); do
+  for conf in "${_KUBE_PS1_CONFIG_FILES[@]}"; do
     [[ -r "${conf}" ]] || continue
     config_file_cache+=":${conf}"
     if _kube_ps1_file_newer_than "${conf}" "${_KUBE_PS1_LAST_TIME}"; then
@@ -336,7 +344,7 @@ _kube_ps1_get_context() {
 
 _kube_ps1_get_ns() {
   if [[ "${KUBE_PS1_NS_ENABLE}" == true ]]; then
-    KUBE_PS1_NAMESPACE="$(${KUBE_PS1_BINARY} config view --minify --output 'jsonpath={..namespace}' 2>/dev/null)"
+    KUBE_PS1_NAMESPACE="$("${KUBE_PS1_BINARY}" config view --minify --output 'jsonpath={..namespace}' 2>/dev/null)"
     KUBE_PS1_NAMESPACE="${KUBE_PS1_NAMESPACE:-N/A}"
 
     if [[ -n "${KUBE_PS1_NAMESPACE_FUNCTION}" ]]; then
@@ -360,8 +368,9 @@ _kube_ps1_get_context_ns() {
   # Cache which cfgfiles we can read in case they change.
   local conf
   _KUBE_PS1_CFGFILES_READ_CACHE=
-  for conf in $(_kube_ps1_split_config : "${KUBECONFIG:-${HOME}/.kube/config}"); do
-    [[ -r $conf ]] && _KUBE_PS1_CFGFILES_READ_CACHE+=":$conf"
+  _kube_ps1_config_files
+  for conf in "${_KUBE_PS1_CONFIG_FILES[@]}"; do
+    [[ -r "${conf}" ]] && _KUBE_PS1_CFGFILES_READ_CACHE+=":${conf}"
   done
 
   _kube_ps1_get_context
