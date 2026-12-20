@@ -35,7 +35,7 @@ fi
 # (e.g. mtr) install executables to sbin, and brew doctor warns if it's
 # missing from PATH.
 if [[ -d "$HOMEBREW_PREFIX/sbin" ]]; then
-  if [[ ! "$PATH" == *"$HOMEBREW_PREFIX/sbin"* ]]; then
+  if (( ! ${path[(Ie)$HOMEBREW_PREFIX/sbin]} )); then
     export PATH="$HOMEBREW_PREFIX/sbin:$PATH"
   fi
 fi
@@ -75,7 +75,7 @@ alias bsr='brew services run'
 alias bsra='bsr --all'
 alias bu='brew update'
 alias bubo='brew update && brew outdated'
-alias bubu='bubo && bup'
+alias bubu='bu && bup'
 alias bubug='bubo && bugbc'
 alias bugbc='brew upgrade --greedy && brew cleanup'
 alias bup='brew upgrade'

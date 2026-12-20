@@ -18,10 +18,12 @@ plugins=(... git)
 | `g`                    | `git`                                                                                                                           |
 | `ga`                   | `git add`                                                                                                                       |
 | `gaa`                  | `git add --all`                                                                                                                 |
+| `gan`                  | `git add --intent-to-add`                                                                                                       |
+| `ganpa`                | `git add --intent-to-add . && git add --patch`                                                                                  |
 | `gapa`                 | `git add --patch`                                                                                                               |
 | `gau`                  | `git add --update`                                                                                                              |
 | `gav`                  | `git add --verbose`                                                                                                             |
-| `gwip`                 | `git add -A; git rm $(git ls-files --deleted) 2> /dev/null; git commit --no-verify --no-gpg-sign --message "--wip-- [skip ci]"` |
+| `gwip`                 | `git add -A; git commit --no-verify --no-gpg-sign --message "--wip-- [skip ci]"` |
 | `gam`                  | `git am`                                                                                                                        |
 | `gama`                 | `git am --abort`                                                                                                                |
 | `gamc`                 | `git am --continue`                                                                                                             |
@@ -156,6 +158,7 @@ plugins=(... git)
 | `grba`                 | `git rebase --abort`                                                                                                            |
 | `grbc`                 | `git rebase --continue`                                                                                                         |
 | `grbi`                 | `git rebase --interactive`                                                                                                      |
+| `grbia`                | `git rebase --interactive --autosquash`                                                                                         |
 | `grbmi`                | `git rebase $(git_main_branch) --interactive`                                                                                   |
 | `grbmia`               | `git rebase $(git_main_branch) --interactive --autosquash`                                                                      |
 | `grbo`                 | `git rebase --onto`                                                                                                             |
@@ -177,6 +180,7 @@ plugins=(... git)
 | `grhh`                 | `git reset --hard`                                                                                                              |
 | `grhk`                 | `git reset --keep`                                                                                                              |
 | `grhs`                 | `git reset --soft`                                                                                                              |
+| `grpa`                 | `git reset --patch`                                                                                                             |
 | `gpristine`            | `git reset --hard && git clean --force -dfx`                                                                                    |
 | `gwipe`                | `git reset --hard && git clean --force -df`                                                                                     |
 | `groh`                 | `git reset origin/$(git_current_branch) --hard`                                                                                 |
@@ -208,6 +212,7 @@ plugins=(... git)
 | `gsb`                  | `git status --short -b`                                                                                                         |
 | `gsnut`                | `git status --untracked-files=no`                                                                                               |
 | `gsi`                  | `git submodule init`                                                                                                            |
+| `gsms`                 | `git submodule status`                                                                                                          |
 | `gsu`                  | `git submodule update`                                                                                                          |
 | `gsuri`                | `git submodule update --recursive --init`                                                                                       |
 | `gsd`                  | `git svn dcommit`                                                                                                               |

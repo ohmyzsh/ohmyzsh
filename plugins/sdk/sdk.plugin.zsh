@@ -1,58 +1,25 @@
-#!/usr/bin/env zsh
+# Don't load SDKMAN if it is already initialised
+(( $+functions[sdk] )) && return
 
-### SDKMAN Autocomplete for Oh My Zsh
+# See https://sdkman.io/install
+if [[ -z "$SDKMAN_DIR" ]]; then
+  if [[ -f "$HOME/.sdkman/bin/sdkman-init.sh" ]]; then
+    export SDKMAN_DIR="$HOME/.sdkman"
+  elif (( $+commands[brew] )); then
+    # See https://github.com/sdkman/homebrew-tap
+    () {
+      local sdkman_homebrew="${HOMEBREW_PREFIX:-$(brew --prefix 2>/dev/null)}/opt/sdkman-cli/libexec"
+      if [[ -f "$sdkman_homebrew/bin/sdkman-init.sh" ]]; then
+        export SDKMAN_DIR="$sdkman_homebrew"
+      fi
+    }
+  fi
+fi
 
-_sdk() {
-	case "${CURRENT}" in
-	2)
-		compadd -X $'Commands:\n' -- "${${(Mk)functions[@]:#__sdk_*}[@]#__sdk_}"
-		compadd -n rm
-		;;
-	3)
-		case "${words[2]}" in
-		l|ls|list|i|install)
-			compadd -X $'Candidates:\n' -- "${SDKMAN_CANDIDATES[@]}"
-			;;
-		ug|upgrade|h|home|c|current|u|use|d|default|rm|uninstall)
-			compadd -X $'Installed Candidates:\n' -- "${${(u)${(f)$(find -L -- "${SDKMAN_CANDIDATES_DIR}" -mindepth 2 -maxdepth 2 -type d)}[@]:h}[@]:t}"
-			;;
-		e|env)
-			compadd init
-			;;
-		offline)
-			compadd enable disable
-			;;
-		selfupdate)
-			compadd force
-			;;
-		flush)
-			compadd archives broadcast temp version
-			;;
-		esac
-		;;
-	4)
-		case "${words[2]}" in
-		i|install)
-			setopt localoptions kshglob
-			if [[ "${words[3]}" == 'java' ]]; then
-				compadd -X $'Installable Versions of java:\n' -- "${${${${${(f)$(__sdkman_list_versions "${words[3]}")}[@]:5:-4}[@]:#* | (local only|installed ) | *}[@]##* |            | }[@]%%+( )}"
-			else
-				compadd -X "Installable Versions of ${words[3]}:"$'\n' -- "${${(z)${(M)${(f)${$(__sdkman_list_versions "${words[3]}")//[*+>]+( )/-}}[@]:# *}[@]}[@]:#-*}"
-			fi
-			;;
-		h|home|u|use|d|default|rm|uninstall)
-			compadd -X "Installed Versions of ${words[3]}:"$'\n' -- "${${(f)$(find -L -- "${SDKMAN_CANDIDATES_DIR}/${words[3]}" -mindepth 1 -maxdepth 1 -type d -not -name 'current')}[@]:t}"
-			;;
-		esac
-		;;
-	5)
-		case "${words[2]}" in
-		i|install)
-			_files -X "Path to Local Installation of ${words[3]} ${words[4]}:"$'\n' -/
-			;;
-		esac
-		;;
-	esac
-}
+if [[ -z "$SDKMAN_DIR" ]] || [[ ! -f "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  return
+fi
 
-compdef _sdk sdk
+# sdkman-init.sh also loads SDKMAN's own completion when
+# `sdkman_auto_complete=true` is set in $SDKMAN_DIR/etc/config
+source "$SDKMAN_DIR/bin/sdkman-init.sh"
