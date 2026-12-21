@@ -1,5 +1,4 @@
 # ALIASES
-alias dc='deno compile'
 alias dca='deno cache'
 alias dck='deno check'
 alias dfmt='deno fmt'
