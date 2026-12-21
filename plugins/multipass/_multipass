@@ -64,10 +64,19 @@ _multipass_get_flags_list () {
   #   -t, --time <time>  Time from now, in minutes, to delay shutdown of the
   #                      instance
   #
-  # Keep the option lines (two spaces, then a dash), cut the description,
-  # and print each word that starts with a dash.
-  $_comp_command1 "$@" 2>/dev/null | sed -n '/^Options:/,/^$/p' \
-    | awk '/^  -/ { sub(/^  /, ""); sub(/  .*/, ""); gsub(/,/, " "); for (i = 1; i <= NF; i++) if ($i ~ /^-/) print $i }'
+  # Read the Options section until the first blank line or header. Keep the
+  # option lines (two spaces, then a dash) and cut the description. Print
+  # only the words that look like a flag, without a "=<value>" part.
+  $_comp_command1 "$@" 2>/dev/null | awk '
+    /^Options:/ { in_options = 1; next }
+    in_options && /^[^ ]|^[ \t\r]*$/ { exit }
+    in_options && /^  -/ {
+      sub(/\r$/, ""); sub(/^  /, ""); sub(/  .*/, ""); gsub(/,/, " ")
+      for (i = 1; i <= NF; i++) {
+        flag = $i; sub(/=.*/, "", flag)
+        if (flag ~ /^--?[A-Za-z][A-Za-z0-9-]*$/) print flag
+      }
+    }'
 }
 
 _multipass () {
