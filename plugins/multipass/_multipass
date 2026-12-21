@@ -92,7 +92,8 @@ _multipass () {
       fi
     ;;
     *)
-      if [[ $PREFIX == -* ]]; then
+      # After `--`, a word that starts with a dash is an argument, not a flag.
+      if [[ $PREFIX == -* ]] && (( ! ${${words[1,CURRENT-1]}[(I)--]} )); then
         compadd -- $(_multipass_get_flags_list help $cmd)
       else
         compadd $(_multipass_get_args_list $cmd)
