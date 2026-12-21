@@ -72,7 +72,7 @@ function takezip() {
 
 function takegit() {
   git clone "$1"
-  cd "$(basename ${1%%.git})"
+  cd "$(basename ${${1%/}%.git})"
 }
 
 function take() {
