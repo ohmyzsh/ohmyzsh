@@ -1,0 +1,41 @@
+#compdef battle-training
+
+local -a commands
+commands=(
+  'ladder:Public ladder, best first'
+  'bot:Bot summary: active version, rating, ladder ranks'
+  'games:Recent completed sets for a bot'
+  'agents:Standings by coding agent'
+  'status:Arena activity and the top of the ladder'
+  'open:Open the ladder, or a bot page, in your browser'
+  'help:Show help'
+)
+
+_arguments -C \
+  '1:command:->command' \
+  '*::argument:->argument' && return 0
+
+case "$state" in
+  command)
+    _describe -t commands 'battle-training command' commands
+    ;;
+  argument)
+    case "$words[1]" in
+      ladder|agents)
+        _message 'count (1-50)'
+        ;;
+      bot|open)
+        _message 'bot name'
+        ;;
+      games)
+        if (( CURRENT == 2 )); then
+          _message 'bot name'
+        else
+          _message 'count (1-50)'
+        fi
+        ;;
+    esac
+    ;;
+esac
+
+# vim: ft=zsh sw=2 ts=2 et
