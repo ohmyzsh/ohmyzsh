@@ -15,7 +15,7 @@ _multipass_get_command_list () {
   #   aliases   List available aliases
   #   ...
   #
-  $_comp_command1 --help | sed '1,/Available commands/d' | awk '/^[ \t]*[a-z]+/ { print $1 }'
+  $_comp_command1 --help 2>/dev/null | sed '1,/Available commands/d' | awk '/^[ \t]*[a-z]+/ { print $1 }'
 }
 
 _multipass_get_args_list () {
@@ -36,7 +36,7 @@ _multipass_get_args_list () {
   # name               Names of instances to stop. If omitted, and without the
   #                     --all option, 'primary' will be assumed.
   #
-  local arg_name=$($_comp_command1 help $1 | sed '1,/Arguments/d' | awk '/^[ \t]*[a-z]+/ { print $1; exit }')
+  local arg_name=$($_comp_command1 help $1 2>/dev/null | sed '1,/Arguments/d' | awk '/^[ \t]*[a-z]+/ { print $1; exit }')
 
   case $arg_name in
     name)
@@ -45,7 +45,7 @@ _multipass_get_args_list () {
       # Name                    State             IPv4             Image
       # workable-poacher        Running           10.2.0.28        Ubuntu openHAB Home Appliance
       #
-      $_comp_command1 list | sed '1d' | awk '/^[ \t]*[^ ]+/ { print $1 }'
+      $_comp_command1 list 2>/dev/null | sed '1d' | awk '/^[ \t]*[^ ]+/ { print $1 }'
     ;;
     command)
       _multipass_get_command_list
@@ -66,7 +66,7 @@ _multipass_get_flags_list () {
   #
   # Keep the option lines (two spaces, then a dash), cut the description,
   # and print each word that starts with a dash.
-  $_comp_command1 "$@" | sed -n '/^Options:/,/^$/p' \
+  $_comp_command1 "$@" 2>/dev/null | sed -n '/^Options:/,/^$/p' \
     | awk '/^  -/ { sub(/^  /, ""); sub(/  .*/, ""); gsub(/,/, " "); for (i = 1; i <= NF; i++) if ($i ~ /^-/) print $i }'
 }
 
