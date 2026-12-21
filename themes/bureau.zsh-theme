@@ -97,14 +97,13 @@ _PATH="%{$fg_bold[white]%}%~%{$reset_color%}"
 
 if [[ $EUID -eq 0 ]]; then
   _USERNAME="%{$fg_bold[red]%}%n"
-  _LIBERTY="%{$fg[red]%}#"
+  _SYMBOL="#"
 else
   _USERNAME="%{$fg_bold[white]%}%n"
-  _LIBERTY="%{$fg[green]%}$"
+  _SYMBOL="$"
 fi
 _USERNAME="$_USERNAME%{$reset_color%}@%m"
-_LIBERTY="$_LIBERTY%{$reset_color%}"
-
+_LIBERTY="%(?:%{$fg[green]%}$_SYMBOL:%{$fg[red]%}$_SYMBOL)%{$reset_color%}"
 
 get_space () {
   local STR=$1$2
