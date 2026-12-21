@@ -53,6 +53,23 @@ _multipass_get_args_list () {
   esac
 }
 
+_multipass_get_flags_list () {
+  # Sample output:
+  # $ multipass help stop
+  # ...
+  # Options:
+  #   -h, --help         Displays help on commandline options
+  #   ...
+  #   --all              Stop all instances
+  #   -t, --time <time>  Time from now, in minutes, to delay shutdown of the
+  #                      instance
+  #
+  # Keep the option lines (two spaces, then a dash), cut the description,
+  # and print each word that starts with a dash.
+  $_comp_command1 "$@" | sed -n '/^Options:/,/^$/p' \
+    | awk '/^  -/ { sub(/^  /, ""); sub(/  .*/, ""); gsub(/,/, " "); for (i = 1; i <= NF; i++) if ($i ~ /^-/) print $i }'
+}
+
 _multipass () {
   typeset -A opt_args
 
@@ -62,10 +79,18 @@ _multipass () {
 
   case $state in
     command)
-      compadd $(_multipass_get_command_list)
+      if [[ $PREFIX == -* ]]; then
+        compadd -- $(_multipass_get_flags_list --help)
+      else
+        compadd $(_multipass_get_command_list)
+      fi
     ;;
     *)
-      compadd $(_multipass_get_args_list)
+      if [[ $PREFIX == -* ]]; then
+        compadd -- $(_multipass_get_flags_list help ${words[2]})
+      else
+        compadd $(_multipass_get_args_list)
+      fi
     ;;
   esac
 }
