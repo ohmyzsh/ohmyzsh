@@ -36,7 +36,7 @@ _multipass_get_args_list () {
   # name               Names of instances to stop. If omitted, and without the
   #                     --all option, 'primary' will be assumed.
   #
-  local arg_name=$($_comp_command1 help ${words[2]} | sed '1,/Arguments/d' | awk '/^[ \t]*[a-z]+/ { print $1; exit }')
+  local arg_name=$($_comp_command1 help $1 | sed '1,/Arguments/d' | awk '/^[ \t]*[a-z]+/ { print $1; exit }')
 
   case $arg_name in
     name)
@@ -77,6 +77,12 @@ _multipass () {
     '1: :->command'\
     '*: :->args'
 
+  # The command is the first word after `multipass` that is not a flag, so
+  # that global flags such as `-v` can come before it. With no command yet,
+  # complete the command itself.
+  local cmd=${${words[2,CURRENT-1]:#-*}[1]}
+  [[ -z $cmd ]] && state=command
+
   case $state in
     command)
       if [[ $PREFIX == -* ]]; then
@@ -87,9 +93,9 @@ _multipass () {
     ;;
     *)
       if [[ $PREFIX == -* ]]; then
-        compadd -- $(_multipass_get_flags_list help ${words[2]})
+        compadd -- $(_multipass_get_flags_list help $cmd)
       else
-        compadd $(_multipass_get_args_list)
+        compadd $(_multipass_get_args_list $cmd)
       fi
     ;;
   esac
