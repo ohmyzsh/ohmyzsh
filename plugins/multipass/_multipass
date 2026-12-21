@@ -18,6 +18,20 @@ _multipass_get_command_list () {
   $_comp_command1 --help 2>/dev/null | sed '1,/Available commands/d' | awk '/^[ \t]*[a-z]+/ { print $1 }'
 }
 
+_multipass_get_instance_list () {
+  # Sample output:
+  # $ multipass list --format csv
+  # Name,State,IPv4,Release,AllIPv4,Zone,Zone available
+  # workable-poacher,Running,10.2.0.28,Ubuntu 24.04 LTS,"10.2.0.28",zone1,true
+  # old-poacher,Deleted,,Not Available,"",zone1,true
+  #
+  # Print the instances that are not deleted. With "deleted", print only the
+  # deleted instances.
+  $_comp_command1 list --format csv 2>/dev/null | awk -F, -v want="$1" '
+    NR == 1 { if ($1 != "Name" || $2 != "State") exit; next }
+    (want == "deleted") == ($2 == "Deleted") { print $1 }'
+}
+
 _multipass_get_args_list () {
   # Sample output:
   # $ multpass help stop
@@ -40,12 +54,11 @@ _multipass_get_args_list () {
 
   case $arg_name in
     name)
-      # Sample output:
-      # $ multipass list
-      # Name                    State             IPv4             Image
-      # workable-poacher        Running           10.2.0.28        Ubuntu openHAB Home Appliance
-      #
-      $_comp_command1 list 2>/dev/null | sed '1d' | awk '/^[ \t]*[^ ]+/ { print $1 }'
+      if [[ $1 == recover ]]; then
+        _multipass_get_instance_list deleted
+      else
+        _multipass_get_instance_list
+      fi
     ;;
     command)
       _multipass_get_command_list
