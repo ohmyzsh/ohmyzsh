@@ -1,7 +1,7 @@
 alias x=extract
 
 extract() {
-  setopt localoptions noautopushd
+  setopt localoptions noautopushd pipefail nonomatch nonullglob nocshnullglob
 
   if (( $# == 0 )); then
     cat >&2 <<'EOF'
@@ -164,12 +164,11 @@ EOF
               tar xvf "$member" -C "$dest" ;;
             (*)
               echo "extract: cannot extract unexpected .deb member '$member'" >&2
-              failed=1
-              success=1 ;;
-          esac
+              false ;;
+          esac || failed=1 success=1
         done
         if (( failed )); then
-          # Keep the archive members so the unexpected one can be inspected.
+          # Keep the archive members so the failed one can be inspected.
           echo "extract: leaving .deb members in place" >&2
         else
           command rm *.tar.* debian-binary
