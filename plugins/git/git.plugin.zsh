@@ -20,7 +20,7 @@ autoload -Uz is-at-least
 
   lines=("$cache"(Nm-1))
   (( $#lines )) && lines=("${(@f)$(<"$cache")}")
-  if [[ "$lines[1]" = "$key" && "$lines[2]" == <->.<->* ]]; then
+  if (( $#lines >= 2 )) && [[ "$lines[1]" = "$key" && "$lines[2]" == <->.<->* ]]; then
     git_version="$lines[2]"
     return 0
   fi
