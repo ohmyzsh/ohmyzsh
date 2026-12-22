@@ -82,7 +82,7 @@ EOF
         return 1
       fi
       if (( crypt )); then
-        gpg -cao - "$tarfile" | curl --progress-bar -T "-" "https://transfer.sh/$basename.tar.gz.gpg" >> "$tmpfile"
+        gpg -cao - -- "$tarfile" | curl --progress-bar -T "-" "https://transfer.sh/$basename.tar.gz.gpg" >> "$tmpfile"
       else
         curl --progress-bar --upload-file "$tarfile" "https://transfer.sh/$basename.tar.gz" >> "$tmpfile"
       fi
@@ -90,7 +90,7 @@ EOF
     else
       # transfer file
       if (( crypt )); then
-        gpg -cao - "$item" | curl --progress-bar -T "-" "https://transfer.sh/$basename.gpg" >> "$tmpfile"
+        gpg -cao - -- "$item" | curl --progress-bar -T "-" "https://transfer.sh/$basename.gpg" >> "$tmpfile"
       else
         curl --progress-bar --upload-file "$item" "https://transfer.sh/$basename" >> "$tmpfile"
       fi
