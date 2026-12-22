@@ -75,7 +75,7 @@ EOF
       item_dir=$(dirname "$item")
       if ! (
         cd "$item_dir" &&
-        tar -czf "$tarfile" "$(basename "$item")"
+        tar -czf "$tarfile" -- "$(basename "$item")"
       ); then
         echo "Error: Could not archive $item"
         rm -f "$tarfile" "$tmpfile"
