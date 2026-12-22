@@ -337,6 +337,14 @@ fi
 # go back to HEAD previous to update
 git checkout -q "$last_head" --
 
+if [[ $ret -eq 0 && $verbose_mode != silent ]] \
+  && ! git merge-base --is-ancestor "$branch" HEAD; then
+  printf "${YELLOW}%s${RESET}\n" \
+    "You are on \`$last_head\`, which doesn't include the latest \`$branch\` changes."
+  printf "${YELLOW}%s \`${BOLD}%s${RESET}${YELLOW}\`${RESET}\n" \
+    "To apply them, run" "git -C ${(q)ZSH} rebase --autostash ${(q)branch}"
+fi
+
 # Unset git-config values set just for the upgrade
 case "$resetAutoStash" in
   "") git config --unset rebase.autoStash ;;
