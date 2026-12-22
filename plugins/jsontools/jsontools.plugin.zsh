@@ -113,7 +113,7 @@ unset JSONTOOLS_METHOD
 
 function {pp,is,urlencode,urldecode}_ndjson() {
   local json jsonfunc="${0//ndjson/json}"
-  while read -r json; do
+  while read -r json || [[ -n "$json" ]]; do
     $jsonfunc <<< "$json"
   done
 }
