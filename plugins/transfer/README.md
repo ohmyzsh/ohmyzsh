@@ -31,11 +31,11 @@ plugins=(... transfer)
 - Decrypt file:
 
   ```zsh
-  gpg -d file -ca
+  gpg --decrypt file.gpg
   ```
 
 - Decrypt directory:
 
   ```zsh
-  gpg -d your_archive.tgz.gpg | tar xz
+  gpg --decrypt your_archive.tar.gz.gpg | tar xz
   ```

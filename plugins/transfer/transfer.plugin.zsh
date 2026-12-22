@@ -5,9 +5,8 @@
 #
 
 transfer() {
-  # check arguments
   if [[ $# -eq 0 ]]; then
-  cat <<EOF
+    cat <<EOF
 Error: no arguments specified.
 
 Usage: transfer [file/folder] [options]
@@ -21,77 +20,116 @@ Examples:
 Options:
   -ca  Encrypt file with symmetric cipher and create ASCII armored output
 EOF
-  return 1
+    return 1
   fi
 
   if (( ! $+commands[curl] )); then
-    echo "Error: curl is not installed"
+    echo "Error: curl is not installed" >&2
     return 1
   fi
 
   local tmpfile tarfile item basename
 
-  # get temporarily filename, output is written to this file show progress can be showed
-  tmpfile=$(mktemp -t transferXXX)
+  # mktemp stores the response, including the progress-free download URL
+  tmpfile=$(mktemp -t transferXXX) || {
+    echo "Error: could not create a temporary file" >&2
+    return 1
+  }
 
-  # upload stdin or file
   item="$1"
 
-  # crypt file with symmetric cipher and create ASCII armored output
   local crypt=0
   if [[ "$2" = -ca ]]; then
     crypt=1
     if (( ! $+commands[gpg] )); then
-      echo "Error: gpg is not installed"
+      rm -f -- "$tmpfile"
+      echo "Error: gpg is not installed" >&2
       return 1
     fi
+  elif [[ -n "$2" ]]; then
+    rm -f -- "$tmpfile"
+    echo "Error: unknown option $2" >&2
+    return 1
   fi
 
-  if ! tty -s; then
-    # transfer from pipe
+  if [[ ! -t 0 ]]; then
+    basename=$(basename "$item" | sed 's/[^a-zA-Z0-9._-]/-/g')
+
     if (( crypt )); then
-      gpg -aco - | curl -X PUT --progress-bar -T - "https://transfer.sh/$item" >> $tmpfile
+      gpg -ac -o - | curl --fail --progress-bar --upload-file - "https://transfer.sh/$basename.gpg" >> "$tmpfile"
+      local pipeline_status=("${pipestatus[@]}")
     else
-      curl --progress-bar --upload-file - "https://transfer.sh/$item" >> $tmpfile
+      curl --fail --progress-bar --upload-file - "https://transfer.sh/$basename" >> "$tmpfile"
+      local pipeline_status=("$?")
+    fi
+    if (( pipeline_status[1] != 0 || ${pipeline_status[2]:-0} != 0 )); then
+      rm -f -- "$tmpfile"
+      echo "Error: transfer failed" >&2
+      return 1
     fi
   else
     basename=$(basename "$item" | sed -e 's/[^a-zA-Z0-9._-]/-/g')
 
-    if [[ ! -e $item ]]; then
-      echo "File $item doesn't exist."
+    if [[ ! -e "$item" ]]; then
+      rm -f -- "$tmpfile"
+      echo "File $item doesn't exist." >&2
       return 1
     fi
 
-    if [[ -d $item ]]; then
-      # tar directory and transfer
-      tarfile=$(mktemp -t transferXXX.tar.gz)
-      cd $(dirname $item) || {
-        echo "Error: Could not change to directory $(dirname $item)"
+    if [[ -d "$item" ]]; then
+      if (( ! $+commands[tar] )); then
+        rm -f -- "$tmpfile"
+        echo "Error: tar is not installed" >&2
+        return 1
+      fi
+
+      tarfile=$(mktemp -t transferXXX.tar.gz) || {
+        rm -f -- "$tmpfile"
+        echo "Error: could not create a temporary archive" >&2
         return 1
       }
 
-      tar -czf $tarfile $(basename $item)
-      if (( crypt )); then
-        gpg -cao - "$tarfile" | curl --progress-bar -T "-" "https://transfer.sh/$basename.tar.gz.gpg" >> $tmpfile
-      else
-        curl --progress-bar --upload-file "$tarfile" "https://transfer.sh/$basename.tar.gz" >> $tmpfile
+      if ! tar -czf "$tarfile" -C "$(dirname -- "$item")" "$(basename -- "$item")"; then
+        rm -f -- "$tmpfile" "$tarfile"
+        echo "Error: could not create the directory archive" >&2
+        return 1
       fi
-      rm -f $tarfile
-    else
-      # transfer file
+
       if (( crypt )); then
-        gpg -cao - "$item" | curl --progress-bar -T "-" "https://transfer.sh/$basename.gpg" >> $tmpfile
+        gpg -ac -o - "$tarfile" | curl --fail --progress-bar --upload-file - "https://transfer.sh/$basename.tar.gz.gpg" >> "$tmpfile"
+        local pipeline_status=("${pipestatus[@]}")
       else
-        curl --progress-bar --upload-file "$item" "https://transfer.sh/$basename" >> $tmpfile
+        curl --fail --progress-bar --upload-file "$tarfile" "https://transfer.sh/$basename.tar.gz" >> "$tmpfile"
+        local pipeline_status=("$?")
+      fi
+      rm -f -- "$tarfile"
+
+      if (( pipeline_status[1] != 0 || ${pipeline_status[2]:-0} != 0 )); then
+        rm -f -- "$tmpfile"
+        echo "Error: transfer failed" >&2
+        return 1
+      fi
+    else
+      if (( crypt )); then
+        gpg -ac -o - "$item" | curl --fail --progress-bar --upload-file - "https://transfer.sh/$basename.gpg" >> "$tmpfile"
+        local pipeline_status=("${pipestatus[@]}")
+      else
+        curl --fail --progress-bar --upload-file "$item" "https://transfer.sh/$basename" >> "$tmpfile"
+        local pipeline_status=("$?")
+      fi
+
+      if (( pipeline_status[1] != 0 || ${pipeline_status[2]:-0} != 0 )); then
+        rm -f -- "$tmpfile"
+        echo "Error: transfer failed" >&2
+        return 1
       fi
     fi
   fi
 
-  # cat output link
-  cat $tmpfile
-  # add newline
-  echo
+  cat "$tmpfile"
+  if [[ -s "$tmpfile" ]]; then
+    echo
+  fi
 
-  # cleanup
-  rm -f $tmpfile
+  rm -f -- "$tmpfile"
 }
