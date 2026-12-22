@@ -1,0 +1,55 @@
+name: Zsh compatibility
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/zsh-compat.yml'
+      - '.github/workflows/zsh_compat/**'
+      - 'oh-my-zsh.sh'
+      - 'lib/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Zsh ${{ matrix.zsh }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.repository == 'ohmyzsh/ohmyzsh'
+    # The development build is allowed to fail: a failure there is a signal to
+    # triage (Oh My Zsh bug, intended Zsh change or upstream regression), not a
+    # blocker for pull requests.
+    continue-on-error: ${{ matrix.zsh == 'dev' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        zsh: [stable, dev]
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Set up git repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install zsh (${{ matrix.zsh }})
+        run: sh .github/workflows/zsh_compat/install.sh "$ZSH_KIND"
+        env:
+          ZSH_KIND: ${{ matrix.zsh }}
+
+      - name: Put the development zsh first on PATH
+        if: matrix.zsh == 'dev'
+        run: echo "$HOME/zsh-dev/bin" >> "$GITHUB_PATH"
+
+      - name: Run smoke tests
+        run: zsh .github/workflows/zsh_compat/smoke.zsh
