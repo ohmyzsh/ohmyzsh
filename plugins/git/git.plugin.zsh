@@ -94,11 +94,10 @@ function grename() {
   fi
 
   # Rename branch locally
-  git branch -m "$1" "$2"
+  git branch -m "$1" "$2" || return
   # Rename branch in origin remote
-  if git push origin :"$1"; then
-    git push --set-upstream origin "$2"
-  fi
+  git push origin :"$1" || return
+  git push --set-upstream origin "$2"
 }
 
 #
