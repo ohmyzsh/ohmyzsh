@@ -8,6 +8,9 @@
 # -----------------------------------------------------------------------------
 
 function emoji-clock() {
+  emulate -L zsh
+  local minutes hour clock
+
   # Add 15 minutes to the current time and save the value as $minutes.
   (( minutes = $(date '+%M') + 15 ))
   (( hour = $(date '+%I') + minutes / 60 ))
