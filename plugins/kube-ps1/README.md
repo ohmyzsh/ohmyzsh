@@ -169,14 +169,14 @@ kubeoff -g : turn off kube-ps1 status globally
 The default symbols are UTF8 and should work with most fonts. If you want to use the Kubernetes and OpenShift
 glyphs, you need to install a patched font that contains the glyph. [Nerd Fonts](https://www.nerdfonts.com/) provides both glyphs. Follow their installation instructions to install the patched font.
 
-`KUBE_PS1_SYMBOL_CUSTOM` options
+`KUBE_PS1_SYMBOL_CUSTOM` options (bash/zsh)
 
 | Options | Symbol | Description |
 | ------------- | ------ | ----------- |
 | default (empty string) | ⎈ | Default symbol (Unicode `\u2388`) |
 | img | ☸️ | Symbol often used to represent Kubernetes (Unicode `\u2638`) |
 | oc | ![openshift-glyph](img/openshift-glyph.png) | Symbol representing OpenShift (Unicode `\ue7b7`) |
-| k8s | ![k8s-glyph](img/k8s-glyph.png) | Symbol representing Kubernetes (Unicode `\ue7b7`) |
+| k8s | ![k8s-glyph](img/k8s-glyph.png) | Symbol representing Kubernetes (Unicode `\Uf10fe`) |
 
 To set the symbol to one of the custom glyphs, add the following to your `~/.bashrc` or `~/.zshrc`:
 
@@ -184,7 +184,9 @@ To set the symbol to one of the custom glyphs, add the following to your `~/.bas
 KUBE_PS1_SYMBOL_CUSTOM=img
 ```
 
-To set the symbol to the default, set the `KUBE_PS1_SYMBOL` to an empty string.
+To set the symbol to the default, set `KUBE_PS1_SYMBOL_CUSTOM` to an empty string.
+
+For fish, use `KUBE_PS1_SYMBOL_USE_IMG=true` to display `☸️`, `KUBE_PS1_SYMBOL_OC_IMG=true` to display the OpenShift glyph, or `KUBE_PS1_SYMBOL_IMG` to customize the image symbol. The fish default symbol is `☸` (Unicode `\u2638`); `KUBE_PS1_SYMBOL_CUSTOM` is not used by fish.
 
 Heres a demo of the symbols in action:
 ![kube-ps1-symbols](img/kube-ps1-symbol-demo.gif)
@@ -204,17 +206,21 @@ The default settings can be overridden in `~/.bashrc`, `~/.zshrc`, or `~/.config
 | :------- | :-----: | ------- |
 | `KUBE_PS1_BINARY` | `kubectl` | Default Kubernetes binary |
 | `KUBE_PS1_NS_ENABLE` | `true` | Display the namespace. If set to `false`, this will also disable `KUBE_PS1_DIVIDER` |
+| `KUBE_PS1_CONTEXT_ENABLE` | `true` | Display the context name. If set to `false`, the prompt can still display the namespace when `KUBE_PS1_NS_ENABLE` is `true` |
 | `KUBE_PS1_PREFIX` | `(` | Prompt opening character |
 | `KUBE_PS1_SYMBOL_ENABLE` | `true` | Display the prompt Symbol. If set to `false`, this will also disable `KUBE_PS1_SEPARATOR` |
 | `KUBE_PS1_SYMBOL_PADDING` | `false` | Adds a space (padding) after the symbol to prevent clobbering prompt characters |
-| `KUBE_PS1_SYMBOL_CUSTOM` | `⎈` | Change the Default prompt symbol. Unicode `\u2388`.  Options are `k8s`, `img`, `oc` |
+| `KUBE_PS1_SYMBOL_CUSTOM` | `⎈` | Change the default prompt symbol. Unicode `\u2388`. Options are `k8s`, `img`, `oc` (bash/zsh only) |
+| `KUBE_PS1_SYMBOL_USE_IMG` | `false` | Fish only: use `☸️` as the symbol |
+| `KUBE_PS1_SYMBOL_OC_IMG` | `false` | Fish only: use the OpenShift glyph as the symbol |
+| `KUBE_PS1_SYMBOL_IMG` | `☸️` | Fish only: symbol used when `KUBE_PS1_SYMBOL_USE_IMG` is `true` |
 | `KUBE_PS1_SYMBOL_COLOR` | `blue` | Change the Default symbol color. |
 | `KUBE_PS1_SEPARATOR` | &#124; | Separator between symbol and context name |
 | `KUBE_PS1_DIVIDER` | `:` | Separator between context and namespace |
 | `KUBE_PS1_SUFFIX` | `)` | Prompt closing character |
 | `KUBE_PS1_CLUSTER_FUNCTION` | No default, must be user supplied | Function to customize how cluster is displayed |
 | `KUBE_PS1_NAMESPACE_FUNCTION` | No default, must be user supplied | Function to customize how namespace is displayed |
-| `KUBE_PS1_CTX_COLOR_FUNCTION` | No default, must be user supplied | Function to customize context color based on context name |
+| `KUBE_PS1_CTX_COLOR_FUNCTION` | No default, must be user supplied | Function to customize context color based on context name (bash/zsh only) |
 | `KUBE_PS1_HIDE_IF_NOCONTEXT` | `false` | Hide the kube-ps1 prompt if no context is set |
 
 To disable a feature, set it to an empty string:
@@ -240,21 +246,25 @@ Blue was used for the default symbol to match the Kubernetes color as closely
 as possible. Red was chosen as the context name to stand out, and cyan for the
 namespace.
 
-Set the variable to an empty string if you do not want color for each
-prompt section:
+Set a color variable to an empty string to disable that color for a prompt
+section:
 
 ```sh
 KUBE_PS1_CTX_COLOR=''
 ```
 
+Note: in bash/zsh, `KUBE_PS1_SYMBOL_COLOR=''` currently falls back to the default
+blue, and the `oc` symbol always uses red in both bash/zsh and fish. In fish,
+`KUBE_PS1_SYMBOL_COLOR=''` disables symbol color.
+
 Names are usable for the following colors:
 
 ```text
-black, red, green, yellow, blue, magenta, cyan
+black, red, green, yellow, blue, magenta, cyan, white
 ```
 
-256 colors are available by specifying the numerical value as the variable
-argument.
+256 colors are available by specifying a numerical value (`0`-`255`) as the
+variable argument.
 
 ## Customize display of cluster name and namespace
 
@@ -327,7 +337,10 @@ export KUBE_PS1_CTX_COLOR_FUNCTION=kube_ps1_ctx_color
 The function receives the context name as the first parameter and should echo
 the desired color name. All color options supported by `KUBE_PS1_CTX_COLOR` are
 available, including named colors (black, red, green, yellow, blue, magenta,
-cyan, white) and 256-color codes (0-256).
+cyan, white) and 256-color codes (`0`-`255`).
+
+`KUBE_PS1_CTX_COLOR_FUNCTION` is supported in bash and zsh only; fish uses
+`KUBE_PS1_CTX_COLOR`.
 
 If `KUBE_PS1_CTX_COLOR_FUNCTION` is not set, kube-ps1 will use the value of
 `KUBE_PS1_CTX_COLOR` (default: red).

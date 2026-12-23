@@ -139,7 +139,6 @@ prefix `rk` for backwards compatibility.
 | Alias   | Command                            |
 | ------- | ---------------------------------- |
 | `sc`    | `ruby script/console`              |
-| `sd`    | `ruby script/destroy`              |
 | `sd`    | `ruby script/server --debugger`    |
 | `sg`    | `ruby script/generate`             |
 | `sp`    | `ruby script/plugin`               |

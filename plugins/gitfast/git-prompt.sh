@@ -484,6 +484,13 @@ __git_ps1 ()
 			fi
 			# is it a symbolic ref?
 			b="${head#ref: }"
+			if [ "$b" = "refs/heads/.invalid" ]; then
+				# reftable keeps the real HEAD in the ref store; an empty
+				# result means HEAD is detached
+				local symref=""
+				symref="$(git symbolic-ref --quiet HEAD 2>/dev/null)"
+				b="${symref:-$head}"
+			fi
 			if [ "$head" = "$b" ]; then
 				detached=yes
 				b="$(

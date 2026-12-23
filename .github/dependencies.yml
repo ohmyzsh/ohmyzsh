@@ -26,11 +26,13 @@ dependencies:
       test -e zsh-history-substring-search.zsh && mv zsh-history-substring-search.zsh history-substring-search.zsh
     postcopy: |
       set -e
-      test -e dependencies/OMZ-README.md && cat dependencies/OMZ-README.md >> README.md
+      if test -e dependencies/OMZ-README.md; then
+        cat dependencies/OMZ-README.md >> README.md
+      fi
   plugins/kube-ps1:
     repo: jonmosco/kube-ps1
     branch: master
-    version: 7aaaeee5eaa29f920acd850ea63839d9f87b8ac5
+    version: 25d8f4f5e87411b5aa80fbe37127bb0345bae414
     precopy: |
       set -e
       find . ! -name kube-ps1.sh ! -name LICENSE ! -name README.md -delete
@@ -75,7 +77,7 @@ dependencies:
   plugins/zsh-syntax-highlighting:
     repo: zsh-users/zsh-syntax-highlighting
     branch: master
-    version: e6683f20e5c38d3e5447f45845d04ddda75d0f23
+    version: 0c549153c86faeac6078497c9c34a4abb11da001
     precopy: |
       set -e
       version=$(<.version)

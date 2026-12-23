@@ -78,6 +78,7 @@ plugins=(... kubectl)
 | kesec    | `kubectl edit secret`                                   | Edit secret resource                                                                             |
 | kdsec    | `kubectl describe secret`                               | Describe secret resource in detail                                                               |
 | kdelsec  | `kubectl delete secret`                                 | Delete the secret                                                                                |
+| kdecsec  | `kubectl get secret -o go-template=…`                   | Decode and display the values in a Secret. Example: `kdecsec my-secret`                           |
 |          |                                                         | **Deployment management**                                                                        |
 | kgd      | `kubectl get deployment`                                | Get the deployment                                                                               |
 | kgda     | `kubectl get deployment --all-namespaces`               | List deployments across all namespaces                                                           |

@@ -72,7 +72,7 @@ function takezip() {
 
 function takegit() {
   git clone "$1"
-  cd "$(basename ${1%%.git})"
+  cd "$(basename ${${1%/}%.git})"
 }
 
 function take() {
@@ -166,20 +166,22 @@ zmodload zsh/langinfo
 # Returns nonzero if encoding failed.
 #
 # Usage:
-#  omz_urlencode [-r] [-m] [-P] <string> [<string> ...]
+#  omz_urlencode [-r] [-m] [-P] [--] <string> [<string> ...]
 #
 #    -r causes reserved characters (;/?:@&=+$,) to be escaped
 #
 #    -m causes "mark" characters (_.!~*''()-) to be escaped
 #
 #    -P causes spaces to be encoded as '%20' instead of '+'
+#
+#    -- ends the options, for strings that may start with "-"
 function omz_urlencode() {
   emulate -L zsh
   setopt norematchpcre
 
   local -a opts
   # Quote the specs so global aliases (e.g. common-aliases' P) don't expand here
-  zparseopts -D -E -a opts 'r' 'm' 'P'
+  zparseopts -D -a opts 'r' 'm' 'P'
 
   local in_str="$@"
   local url_str=""
@@ -192,7 +194,7 @@ function omz_urlencode() {
   local safe_encodings
   safe_encodings=(UTF-8 utf8 US-ASCII)
   if [[ -z ${safe_encodings[(r)$encoding]} ]]; then
-    str=$(echo -E "$str" | iconv -f $encoding -t UTF-8)
+    str=$(print -r -- "$str" | iconv -f $encoding -t UTF-8)
     if [[ $? != 0 ]]; then
       echo "Error converting string from $encoding to UTF-8" >&2
       return 1
@@ -235,7 +237,7 @@ function omz_urlencode() {
       fi
     fi
   done
-  echo -E "$url_str"
+  print -r -- "$url_str"
 }
 
 # URL-decode a string

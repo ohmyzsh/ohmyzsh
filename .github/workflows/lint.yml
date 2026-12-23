@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows and Dependabot configuration
-        uses: jdx/jactionlint@v2.7.0
+        uses: jdx/jactionlint@v2.7.1
         with:
           profile: default
           online: "false"
