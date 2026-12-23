@@ -144,10 +144,11 @@ function syn20() {
 
 # Printing process according to the port number
 function port_pro() {
+  (( ! $# )) || _systemadmin_validate_ports "$1" || return
   if (( $+commands[ss] )); then
-    LANG= ss -ntlp | awk "NR > 1 && /:${1:-}/ {print \$6}" | sed 's/.*pid=\([^,]*\).*/\1/'
+    LANG= ss -ntlp | awk -v port="${1:-.*}" 'NR > 1 && $4 ~ ":"port"$" {print $6}' | sed 's/.*pid=\([^,]*\).*/\1/'
   else
-    LANG= netstat -ntlp | awk "NR > 2 && /:${1:-}/ {print \$7}" | cut -d/ -f1
+    LANG= netstat -ntlp | awk -v port="${1:-.*}" 'NR > 2 && $4 ~ ":"port"$" {print $7}' | cut -d/ -f1
   fi
 }
 
