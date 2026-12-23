@@ -1,0 +1,20 @@
+#compdef rovo
+
+(( CURRENT == 2 )) || return 1
+
+local -a subcommands
+subcommands=(
+  'config:edit the Rovo configuration'
+  'doctor:run diagnostics'
+  'mcp:edit the MCP server configuration'
+  'run:start a session or run an instruction'
+  'serve:start a server on a specified port'
+  'upgrade:update Rovo CLI'
+)
+
+# Keep the trailing space out of quoted command names.
+if [[ -n $compstate[quote] ]]; then
+  _describe 'command' subcommands -S ''
+else
+  _describe 'command' subcommands
+fi
