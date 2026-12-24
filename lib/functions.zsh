@@ -80,7 +80,7 @@ function take() {
     takeurl "$1"
   elif [[ $1 =~ ^(https?|ftp).*\.(zip)$ ]]; then
     takezip "$1"
-  elif [[ $1 =~ ^([A-Za-z0-9]\+@|https?|git|ssh|ftps?|rsync).*\.git/?$ ]]; then
+  elif [[ $1 =~ ^([A-Za-z0-9._-]\+@|https?|git|ssh|ftps?|rsync).*\.git/?$ ]]; then
     takegit "$1"
   else
     takedir "$@"
