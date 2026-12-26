@@ -110,8 +110,8 @@ if (( $+commands[aura] )); then
   # extra bonus specially for aura
   alias auown="aura -Qqo"
   alias auls="aura -Qql"
-  function auownloc() { aura -Qi  $(aura -Qqo $@); }
-  function auownls () { aura -Qql $(aura -Qqo $@); }
+  function auownloc() { aura -Qi  $(aura -Qqo "$@"); }
+  function auownls () { aura -Qql $(aura -Qqo "$@"); }
 fi
 
 if (( $+commands[pacaur] )); then
