@@ -64,6 +64,9 @@ alias npmP="npm publish"
 # Run npm init
 alias npmI="npm init"
 
+# Run npm init -y
+alias npmIy="npm init -y"
+
 # Run npm info
 alias npmi="npm info"
 
@@ -75,6 +78,21 @@ alias npmrd="npm run dev"
 
 # Run npm run build
 alias npmrb="npm run build"
+
+# Run npm run start
+alias npmrs="npm run start"
+
+# Run npm run lint
+alias npmrl="npm run lint"
+
+# Run npm run test
+alias npmrt="npm run test"
+
+# Run npm run format
+alias npmrf="npm run format"
+
+# Run npm run preview
+alias npmrp="npm run preview"
 
 npm_toggle_install_uninstall() {
   # Look up to the previous 2 history commands
