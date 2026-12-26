@@ -1,4 +1,5 @@
 alias h='history'
+alias h10='history 10'
 alias hl='history | less'
 alias hs='history | grep'
 alias hsi='history | grep -i'
