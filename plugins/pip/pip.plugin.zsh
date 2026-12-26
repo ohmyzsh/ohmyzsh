@@ -93,6 +93,7 @@ alias pipu="pip install --upgrade"
 alias pipun="pip uninstall"
 alias pipgi="pip freeze | grep"
 alias piplo="pip list -o"
+alias pipl="pip list"
 
 # Create requirements file
 alias pipreq="pip freeze > requirements.txt"
