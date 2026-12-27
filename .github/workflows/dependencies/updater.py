@@ -362,7 +362,11 @@ Check out the [list of changes]({status["compare_url"]}).
             for root, dirnames, filenames in os.walk(render_dir):
                 rel_root = os.path.relpath(root, render_dir)
                 for name in dirnames:
-                    dirs.add(os.path.normpath(os.path.join(rel_root, name)))
+                    # os.walk lists symlinks to directories in dirnames.
+                    if os.path.islink(os.path.join(root, name)):
+                        filenames.append(name)
+                    else:
+                        dirs.add(os.path.normpath(os.path.join(rel_root, name)))
                 for name in filenames:
                     files.add(os.path.normpath(os.path.join(rel_root, name)))
 
@@ -410,6 +414,7 @@ Check out the [list of changes]({status["compare_url"]}).
         shutil.copytree(
             repo_dir,
             path,
+            symlinks=True,
             dirs_exist_ok=True,
             ignore=shutil.ignore_patterns(*GLOBAL_IGNORE),
         )
