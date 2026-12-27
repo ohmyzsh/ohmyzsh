@@ -15,7 +15,7 @@ dependencies:
     version: 05693a01fcb246bc4e8fc32a8d561dc537aaedf2
     precopy: |
       set -e
-      find . ! -name _gradle ! -name LICENSE -delete
+      find . ! -path ./_gradle ! -path ./LICENSE -delete
   plugins/history-substring-search:
     repo: zsh-users/zsh-history-substring-search
     branch: master
