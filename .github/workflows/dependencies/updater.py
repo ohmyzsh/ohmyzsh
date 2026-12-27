@@ -315,6 +315,8 @@ Check out the [list of changes]({status["compare_url"]}).
         """
         path = os.path.abspath(self.path)
         repo_dir = os.path.join(TMP_DIR, self.values["repo"])
+        if os.path.islink(path):
+            raise shutil.Error(f"refusing to update through symlink: {path}")
 
         # Remove the files vendored from the recorded version, so that files
         # deleted upstream do not stay behind. Files of our own are kept.
@@ -322,6 +324,11 @@ Check out the [list of changes]({status["compare_url"]}).
         # replacing a directory upstream is not copied into it.
         previous = self.__previous_files()
         if previous is not None:
+            # Never remove a vendored file through a local directory symlink.
+            for directory in previous["dirs"]:
+                dir_path = os.path.join(path, directory)
+                if os.path.islink(dir_path):
+                    raise shutil.Error(f"refusing to clean through symlink: {dir_path}")
             try:
                 for file in previous["files"]:
                     file_path = os.path.join(path, file)
@@ -362,7 +369,11 @@ Check out the [list of changes]({status["compare_url"]}).
             for root, dirnames, filenames in os.walk(render_dir):
                 rel_root = os.path.relpath(root, render_dir)
                 for name in dirnames:
-                    dirs.add(os.path.normpath(os.path.join(rel_root, name)))
+                    # os.walk lists symlinks to directories in dirnames.
+                    if os.path.islink(os.path.join(root, name)):
+                        filenames.append(name)
+                    else:
+                        dirs.add(os.path.normpath(os.path.join(rel_root, name)))
                 for name in filenames:
                     files.add(os.path.normpath(os.path.join(rel_root, name)))
 
@@ -385,7 +396,7 @@ Check out the [list of changes]({status["compare_url"]}).
 
     def __copy_upstream(self, ref: str, repo_dir: str, path: str) -> None:
         # Patterns to ignore in copying files from upstream repo
-        GLOBAL_IGNORE = [".git", ".github", ".gitignore"]
+        GLOBAL_IGNORE = {".git", ".github", ".gitignore"}
 
         precopy = self.values.get("precopy")
         postcopy = self.values.get("postcopy")
@@ -405,11 +416,32 @@ Check out the [list of changes]({status["compare_url"]}).
                 ["bash", "-c", precopy], cwd=repo_dir, stage="Precopy"
             )
 
+        # If cleanup was skipped, copytree cannot install links over existing
+        # entries and may write through destination links. Leave real directories
+        # intact so a conflicting link fails without deleting local files.
+        if os.path.isdir(path):
+            try:
+                for root, dirs, files in os.walk(repo_dir):
+                    dirs[:] = [name for name in dirs if name not in GLOBAL_IGNORE]
+                    dest = os.path.join(path, os.path.relpath(root, repo_dir))
+                    for name in dirs + files:
+                        if name in GLOBAL_IGNORE:
+                            continue
+                        source = os.path.join(root, name)
+                        target = os.path.join(dest, name)
+                        if os.path.islink(target) or (
+                            os.path.islink(source) and os.path.isfile(target)
+                        ):
+                            os.unlink(target)
+            except OSError as e:
+                raise shutil.Error(f"could not replace symlink: {e}") from e
+
         # Copy files from upstream repo
         print(f"Copying files from {repo_dir} to {path}", file=sys.stderr)
         shutil.copytree(
             repo_dir,
             path,
+            symlinks=True,
             dirs_exist_ok=True,
             ignore=shutil.ignore_patterns(*GLOBAL_IGNORE),
         )
