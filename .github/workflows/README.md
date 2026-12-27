@@ -1,18 +1,18 @@
 # Workflow checks
 
-The `Workflow lint` workflow runs jactionlint on pull requests and pushes to
+The `Workflow lint` workflow runs arbitre on pull requests and pushes to
 `master`. It checks workflows and Dependabot configuration with the default
 profile, including ShellCheck for inline shell scripts. It runs without online
 checks or publishing credentials.
 
-To run the same checks locally, install jactionlint 2.6.0 and ShellCheck, then run
+To run the same checks locally, install arbitre 3.1.0 and ShellCheck, then run
 from the repository root:
 
 ```sh
-jactionlint --profile=default --no-online
+arbitre --profile=default --no-online
 ```
 
-Keep the local jactionlint version aligned with the pinned action in `lint.yml`.
+Keep the local arbitre version aligned with the pinned action in `lint.yml`.
 There is no baseline: new findings fail the check. Any rule exception should be
 limited to the relevant line and explain why it is needed.
 

@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  jactionlint:
+  arbitre:
     name: Lint GitHub Actions
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows and Dependabot configuration
-        uses: jdx/jactionlint@v3.1.0
+        uses: jdx/arbitre@v3.1.0
         with:
           profile: default
           online: "false"

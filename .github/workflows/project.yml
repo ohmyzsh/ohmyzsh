@@ -3,7 +3,7 @@ on:
   issues:
     types: [opened, reopened]
   # Board updates need an App token for fork PRs; no PR code is checked out or run.
-  # jactionlint ignore=dangerous-triggers
+  # arbitre ignore=dangerous-triggers
   pull_request_target:
     types: [opened, reopened, synchronize]
 
