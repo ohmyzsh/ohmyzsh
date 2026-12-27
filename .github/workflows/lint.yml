@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows and Dependabot configuration
-        uses: jdx/jactionlint@v2.7.1
+        uses: jdx/jactionlint@v3.1.0
         with:
           profile: default
           online: "false"
