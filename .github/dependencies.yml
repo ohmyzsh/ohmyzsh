@@ -77,7 +77,7 @@ dependencies:
   plugins/zsh-syntax-highlighting:
     repo: zsh-users/zsh-syntax-highlighting
     branch: master
-    version: 0c549153c86faeac6078497c9c34a4abb11da001
+    version: 018091c7374aaa1ff5dd352e9c180fbe3dcdab28
     precopy: |
       set -e
       version=$(<.version)
