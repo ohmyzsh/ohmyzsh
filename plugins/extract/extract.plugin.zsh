@@ -74,8 +74,8 @@ EOF
     fi
 
     # Create an extraction directory based on the file name
-    command mkdir -p "$extract_dir"
-    builtin cd -q "$extract_dir"
+    command mkdir -p "$extract_dir" || return 1
+    builtin cd -q "$extract_dir" || return 1
     echo "extract: extracting to $extract_dir" >&2
 
     case "${file:l}" in
