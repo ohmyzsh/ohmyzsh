@@ -15,7 +15,7 @@ dependencies:
     version: 05693a01fcb246bc4e8fc32a8d561dc537aaedf2
     precopy: |
       set -e
-      find . ! -name _gradle ! -name LICENSE -delete
+      find . ! -path ./_gradle ! -path ./LICENSE -delete
   plugins/history-substring-search:
     repo: zsh-users/zsh-history-substring-search
     branch: master
@@ -35,7 +35,7 @@ dependencies:
     version: 25d8f4f5e87411b5aa80fbe37127bb0345bae414
     precopy: |
       set -e
-      find . ! -name kube-ps1.sh ! -name LICENSE ! -name README.md -delete
+      find . ! -path ./kube-ps1.sh ! -path ./LICENSE ! -path ./README.md -delete
       test -e kube-ps1.sh && mv kube-ps1.sh kube-ps1.plugin.zsh
   plugins/wd:
     repo: mfaerevaag/wd
