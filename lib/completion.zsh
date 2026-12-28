@@ -62,8 +62,13 @@ if [[ ${COMPLETION_WAITING_DOTS:-false} != false ]]; then
   expand-or-complete-with-dots() {
     # use $COMPLETION_WAITING_DOTS either as toggle or as the sequence to show
     [[ $COMPLETION_WAITING_DOTS = true ]] && COMPLETION_WAITING_DOTS="%F{red}…%f"
-    # turn off line wrapping and print prompt-expanded "dot" sequence
-    printf '\e[?7l%s\e[?7h' "${(%)COMPLETION_WAITING_DOTS}"
+    # Show the dots without moving the cursor that ZLE tracks.
+    local save_cursor='' restore_cursor=''
+    if [[ -n ${terminfo[sc]-} && -n ${terminfo[rc]-} ]]; then
+      save_cursor=${terminfo[sc]}
+      restore_cursor=${terminfo[rc]}
+    fi
+    printf '%s\e[?7l%s\e[?7h%s' "$save_cursor" "${(%)COMPLETION_WAITING_DOTS}" "$restore_cursor"
     zle expand-or-complete
     zle redisplay
   }
