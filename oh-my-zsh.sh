@@ -285,10 +285,11 @@ _omz_source() {
   zstyle -T ":omz:${context}" aliases || disable_aliases=1
 
   # Back up alias names prior to sourcing
-  local -A aliases_pre galiases_pre
+  local -A aliases_pre galiases_pre saliases_pre
   if (( disable_aliases )); then
     aliases_pre=("${(@kv)aliases}")
     galiases_pre=("${(@kv)galiases}")
+    saliases_pre=("${(@kv)saliases}")
   fi
 
   # Source file from $ZSH_CUSTOM if it exists, otherwise from $ZSH
@@ -309,6 +310,11 @@ _omz_source() {
       galiases=("${(@kv)galiases_pre}")
     else
       (( #galiases )) && unalias "${(@k)galiases}"
+    fi
+    if (( #saliases_pre )); then
+      saliases=("${(@kv)saliases_pre}")
+    else
+      (( #saliases )) && unalias -s "${(@k)saliases}"
     fi
   fi
 }
