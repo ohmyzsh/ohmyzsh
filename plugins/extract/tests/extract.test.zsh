@@ -160,6 +160,38 @@ check_deb_multiple() {
   print -r -- "PASS: deb (multiple archives)"
 }
 
+check_failed_remove() {
+  local extension=$1
+  local case_dir="$test_dir/$extension-failed"
+  local archive="$case_dir/broken.$extension"
+  mkdir -p "$case_dir/src"
+  builtin cd "$case_dir/src"
+
+  print -r -- "not an archive" > data.tar.gz
+  if [[ $extension == *deb ]]; then
+    local -a members
+    members=(debian-binary control.tar.gz)
+    [[ $extension == truncated.deb ]] || members+=(data.tar.gz)
+    print -r -- "2.0" > debian-binary
+    tar czf control.tar.gz -C "$test_dir" sample.txt
+    ar rS "$archive" "${members[@]}"
+  else
+    cp data.tar.gz "$archive"
+  fi
+
+  builtin cd "$case_dir"
+  () {
+    emulate -L zsh
+    extract -r "$archive"
+  } || return 1
+
+  [[ $PWD == */$extension-failed ]] ||
+    { print -u2 -r -- "$extension: working directory changed"; return 1 }
+  [[ -f $archive ]] ||
+    { print -u2 -r -- "$extension: archive removed after a failed extraction"; return 1 }
+  print -r -- "PASS: $extension (failed remove)"
+}
+
 {
   print -r -- hello > "$test_dir/plain"
   lzma -c "$test_dir/plain" > "$test_dir/fixture.lzma"
@@ -182,6 +214,9 @@ check_deb_multiple() {
   check_deb_extract remove
   check_deb_unexpected_member
   check_deb_multiple
+  for extension in tar.lzma tar.Z tar.lz4 deb truncated.deb; do
+    check_failed_remove "$extension"
+  done
   print 'All extract compressed-file tests passed.'
 } always {
   builtin cd "$original_dir"
