@@ -25,6 +25,19 @@ else
 fi
 unset CASE_SENSITIVE HYPHEN_INSENSITIVE
 
+# Some completion functions add matches but return an error, so zsh tries the next
+# matcher and lists the same matches again. Finding matches is a success (see #13310)
+_omz_complete() {
+  local -i nm=$compstate[nmatches]
+  _complete || (( compstate[nmatches] > nm ))
+}
+# Keep `complete` as the completer name, since other styles may depend on it
+() {
+  local -a completers
+  zstyle -g completers ':completion:*' completer \
+    || zstyle ':completion:*' completer _omz_complete:complete _ignored
+}
+
 # Complete . and .. special directories
 zstyle ':completion:*' special-dirs true
 
