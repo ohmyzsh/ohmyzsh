@@ -280,10 +280,10 @@ function battery_level_gauge() {
   local charging_color=${BATTERY_CHARGING_COLOR:-$color_yellow}
   local charging_symbol=${BATTERY_CHARGING_SYMBOL:-'⚡'}
 
-  local -i battery_remaining_percentage=$(battery_pct)
+  local battery_remaining_percentage=$(battery_pct)
   local filled empty gauge_color
 
-  if [[ $battery_remaining_percentage =~ [0-9]+ ]]; then
+  if [[ $battery_remaining_percentage == <-> ]]; then
     filled=$(( ($battery_remaining_percentage * $gauge_slots) / 100 ))
     empty=$(( $gauge_slots - $filled ))
 
