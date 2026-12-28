@@ -494,13 +494,12 @@ EOF
   # On systems that don't have a user with passwordless sudo, the user will
   # be prompted for the password either way, so this shouldn't cause any issues.
   #
+  chsh_status=0
   if user_can_sudo; then
     sudo -k >/dev/null 2>&1 || true # -k forces the password prompt when supported
-    sudo chsh -s "$zsh" "$USER"
-    chsh_status=$?
+    sudo chsh -s "$zsh" "$USER" || chsh_status=$?
   else
-    chsh -s "$zsh" "$USER"          # run chsh normally
-    chsh_status=$?
+    chsh -s "$zsh" "$USER" || chsh_status=$? # run chsh normally
   fi
 
   # Check if the shell change was successful
