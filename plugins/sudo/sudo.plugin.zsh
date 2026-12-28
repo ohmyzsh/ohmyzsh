@@ -31,7 +31,9 @@ __sudo-replace-buffer() {
 
 sudo-command-line() {
   # If line is empty, get the last run command from history
-  [[ -z $BUFFER ]] && LBUFFER="$(fc -ln -1)"
+  # Note: don't use `fc -l` here, it prints line breaks as `\n` and, with shared
+  # history, also lists newer commands from other terminals
+  [[ -z $BUFFER ]] && LBUFFER="${history[@]:0:1}"
 
   # Save beginning space
   local WHITESPACE=""
