@@ -32,5 +32,5 @@ the next time you autocomplete `pip install`.
 | piplo    | `pip list --outdated`                                                             | List outdated packages                        |
 | pipreq   | `pip freeze > requirements.txt`                                                   | Create requirements file                      |
 | pipir    | `pip install -r requirements.txt`                                                 | Install packages from `requirements.txt` file |
-| pipupall | `pip list --outdated \| awk 'NR > 2 { print $1 }' \| xargs pip install --upgrade` | Update all installed packages                 |
-| pipunall | `pip list --format freeze \| cut -d= -f1 \| xargs pip uninstall`                  | Uninstall all installed packages              |
+| pipupall | `pip install --upgrade $(pip list --outdated \| awk 'NR > 2 { print $1 }')`       | Update all installed packages                 |
+| pipunall | `pip uninstall $(pip list --format freeze \| cut -d= -f1)`                        | Uninstall all installed packages              |

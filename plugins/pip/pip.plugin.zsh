@@ -102,18 +102,16 @@ alias pipir="pip install -r requirements.txt"
 
 # Upgrade all installed packages
 function pipupall {
-  # non-GNU xargs does not support nor need `--no-run-if-empty`
-  local xargs="xargs --no-run-if-empty"
-  xargs --version 2>/dev/null | grep -q GNU || xargs="xargs"
-  pip list --outdated | awk 'NR > 2 { print $1 }' | ${=xargs} pip install --upgrade
+  local -a packages
+  packages=($(pip list --outdated | awk 'NR > 2 { print $1 }'))
+  [[ ${#packages[@]} -eq 0 ]] || pip install --upgrade "${packages[@]}"
 }
 
 # Uninstall all installed packages
 function pipunall {
-  # non-GNU xargs does not support nor need `--no-run-if-empty`
-  local xargs="xargs --no-run-if-empty"
-  xargs --version 2>/dev/null | grep -q GNU || xargs="xargs"
-  pip list --format freeze | cut -d= -f1 | ${=xargs} pip uninstall
+  local -a packages
+  packages=($(pip list --format freeze | cut -d= -f1))
+  [[ ${#packages[@]} -eq 0 ]] || pip uninstall "${packages[@]}"
 }
 
 # Install from GitHub repository
