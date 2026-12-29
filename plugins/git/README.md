@@ -239,10 +239,13 @@ plugins=(... git)
 
 ### Main branch preference
 
-Following the recent push for removing racially-charged words from our technical vocabulary, the git plugin
-favors using a branch name other than `master`. In this case, we favor the shorter, neutral and descriptive
-term `main`. This means that any aliases and functions that previously used `master`, will use `main` if that
-branch exists. We do this via the function `git_main_branch`.
+Aliases such as `gswm` use `git_main_branch` to choose a branch. It checks local branches first,
+then remote-tracking branches for `origin`, then `upstream`. In each group, it looks for `main`,
+`trunk`, `mainline`, `default`, `stable`, and `master`, in that order. For example, a local `trunk`
+takes precedence over `origin/main`.
+
+If none match, it checks `origin/HEAD` and then `upstream/HEAD` for a symbolic reference to an
+existing branch on that remote. If neither resolves, it prints `master` and returns status 1.
 
 ### Deprecated aliases
 
@@ -264,8 +267,8 @@ receive further support.
 | `git_current_branch`     | Returns the name of the current branch (Lives in `lib/git.zsh`)                                                |
 | `git_current_user_email` | Returns the `user.email` config value (Lives in `lib/git.zsh`)                                                 |
 | `git_current_user_name`  | Returns the `user.name` config value (Lives in `lib/git.zsh`)                                                  |
-| `git_develop_branch`     | Returns the name of the “development” branch: `dev`, `devel`, `development` if they exist, `develop` otherwise |
-| `git_main_branch`        | Returns the name of the main branch: `main` if it exists, `master` otherwise                                   |
+| `git_develop_branch`     | Prints the first local match in order: `dev`, `devel`, `develop`, `development`. Defaults to `develop`.        |
+| `git_main_branch`        | Prints the branch selected by [main branch preference](#main-branch-preference).                               |
 | `gbcopy`                 | Copies current branch name to clipboard                                                                        |
 | `grename <old> <new>`    | Renames branch `<old>` to `<new>`, including on the origin remote                                              |
 | `gbda`                   | Deletes all merged branches                                                                                    |
