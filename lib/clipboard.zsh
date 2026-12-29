@@ -78,7 +78,13 @@ function detect-clipboard() {
   emulate -L zsh
 
   if [[ "${OSTYPE}" == darwin* ]] && (( ${+commands[pbcopy]} )) && (( ${+commands[pbpaste]} )); then
-    function clipcopy() { cat "${1:-/dev/stdin}" | pbcopy; }
+    function clipcopy() {
+      if [[ -z "${1:-}" || "$1" == - ]]; then
+        pbcopy
+      else
+        pbcopy < "$1"
+      fi
+    }
     function clippaste() { pbpaste; }
   elif [[ "${OSTYPE}" == (cygwin|msys)* ]]; then
     function clipcopy() { cat "${1:-/dev/stdin}" > /dev/clipboard; }
