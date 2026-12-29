@@ -215,3 +215,28 @@ plugins=(git npm)" \
 "plugins=() # git stays in this comment
 other=(git npm)
 plugins=(npm)"
+
+# Exercise the enable command with a temporary .zshrc.
+source "${0:A:h:h}/cli.zsh" || exit 1
+run_enable_and_test() {
+  local ZDOTDIR input_text="$1" expected_output="$2"
+  local -a plugins=(git)
+  shift 2
+  ZDOTDIR=$(mktemp -d) || return 1
+  {
+    print -r -- "$input_text" > "$ZDOTDIR/.zshrc" || return 1
+    omz plugin enable "$@" || return 1
+    diff -u <(print -r -- "$expected_output") "$ZDOTDIR/.zshrc" || return 1
+    print -u2 "\e[32mSuccess\e[0m"
+  } always {
+    command rm -rf -- "$ZDOTDIR"
+  }
+}
+
+print -u2 "Test: enable should add each new plugin only once"
+run_enable_and_test 'plugins=(git)' 'plugins=(git npm docker)' \
+  npm git docker npm || exit 1
+
+print -u2 "Test: enable should preserve argument order in multiline lists"
+run_enable_and_test $'plugins=(\n  git\n)' \
+  $'plugins=(\n  git\n  npm\n  docker\n)' npm docker
