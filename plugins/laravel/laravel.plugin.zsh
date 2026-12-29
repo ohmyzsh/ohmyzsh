@@ -52,6 +52,7 @@ alias paql="$_omz_laravel_php artisan queue:listen"
 alias paqr="$_omz_laravel_php artisan queue:retry"
 alias paqt="$_omz_laravel_php artisan queue:table"
 alias paqw="$_omz_laravel_php artisan queue:work"
+alias paqrs="$_omz_laravel_php artisan queue:restart"
 
 # Modules (nWidart/laravel-modules)
 alias pamol="$_omz_laravel_php artisan module:list"
