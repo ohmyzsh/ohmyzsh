@@ -56,8 +56,10 @@ function takeurl() {
   curl -L "$1" > "$data"
   tar xf "$data"
   thedir="$(tar tf "$data" | head -n 1)"
+  # The first entry may be a file, e.g. `package/package.json` in npm tarballs
+  thedir="${${thedir#./}%%/*}"
   rm "$data"
-  cd "$thedir"
+  cd "${thedir:-.}"
 }
 
 function takezip() {
