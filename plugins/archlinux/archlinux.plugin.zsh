@@ -50,11 +50,11 @@ alias pacmanallkeys='sudo pacman-key --refresh-keys'
 
 function pacmansignkeys() {
   local key
-  for key in $@; do
-    sudo pacman-key --recv-keys $key
-    sudo pacman-key --lsign-key $key
+  for key in "$@"; do
+    sudo pacman-key --recv-keys "$key"
+    sudo pacman-key --lsign-key "$key"
     printf 'trust\n3\n' | sudo gpg --homedir /etc/pacman.d/gnupg \
-      --no-permission-warning --command-fd 0 --edit-key $key
+      --no-permission-warning --command-fd 0 --edit-key "$key"
   done
 }
 
@@ -110,8 +110,8 @@ if (( $+commands[aura] )); then
   # extra bonus specially for aura
   alias auown="aura -Qqo"
   alias auls="aura -Qql"
-  function auownloc() { aura -Qi  $(aura -Qqo $@); }
-  function auownls () { aura -Qql $(aura -Qqo $@); }
+  function auownloc() { aura -Qi  $(aura -Qqo "$@"); }
+  function auownls () { aura -Qql $(aura -Qqo "$@"); }
 fi
 
 if (( $+commands[pacaur] )); then
