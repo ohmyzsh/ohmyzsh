@@ -213,15 +213,26 @@ alias gclf='git clone --recursive --shallow-submodules --filter=blob:none --also
 function gccd() {
   setopt localoptions extendedglob
 
-  # get repo URI from args based on valid formats: https://git-scm.com/docs/git-clone#URLS
-  local repo="${${@[(r)(ssh://*|git://*|ftp(s)#://*|http(s)#://*|*@*)(.git/#)#]}:-$_}"
+  local dest="$argv[-1]"
+  local repo="${@[(r)(ssh://*|git://*|ftp(s)#://*|http(s)#://*|*@*)]}"
 
-  # clone repository and exit if it fails
+  # An explicit target must be empty or missing before the clone.
+  # An existing worktree or bare repository is the source.
+  if [[ -e "$dest/.git" || -f "$dest/HEAD" ]]; then
+    repo="$dest"
+    dest=""
+  fi
+
   command git clone --recurse-submodules "$@" || return
 
-  # if last arg passed was a directory, that's where the repo was cloned
-  # otherwise parse the repo URI and use the last part as the directory
-  [[ -d "$_" ]] && cd "$_" || cd "${${repo:t}%.git/#}"
+  if [[ ! -d "$dest" ]]; then
+    # A local path can also be followed by clone flags.
+    [[ -n "$repo" ]] || repo="${@[(R)[^-]*]}"
+    repo="${${repo%/##}%/.git}"
+    dest="./${${repo:t}%.git}"
+    (( ${@[(I)--(bare|mirror)]} )) && dest+=.git
+  fi
+  cd -- "$dest"
 }
 compdef _git gccd=git-clone
 
