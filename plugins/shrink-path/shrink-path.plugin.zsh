@@ -58,13 +58,14 @@ shrink_path () {
         fi
 
         local last
-        zstyle -s ':prompt:shrink_path' last last
-        case "$last" in
-          (false|no|off|0) lastfull=0 ;;
-          (true|yes|on|1) lastfull=1 ;;
-          (""|*[^0-9]*) lastfull=0 ;;
-          (*) lastfull=$last ;;
-        esac
+        if zstyle -s ':prompt:shrink_path' last last; then
+                case "$last" in
+                  (false|no|off|0) lastfull=0 ;;
+                  (true|yes|on|1) lastfull=1 ;;
+                  (""|*[^0-9]*) lastfull=0 ;;
+                  (*) lastfull=$last ;;
+                esac
+        fi
 
         zstyle -t ':prompt:shrink_path' short && short=1
         zstyle -t ':prompt:shrink_path' tilde && tilde=1
