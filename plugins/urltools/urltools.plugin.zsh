@@ -4,9 +4,13 @@
 # Taken from:
 # https://ruslanspivak.com/2010/06/02/urlencode-and-urldecode-from-a-command-line/
 
-if [[ $(whence $URLTOOLS_METHOD) = "" ]]; then
-    URLTOOLS_METHOD=""
-fi
+# Check the command the selected method actually uses.
+case "$URLTOOLS_METHOD" in
+    python) whence python3 || whence python2 ;;
+    shell) whence xxd ;;
+    node|ruby|php|perl) whence "$URLTOOLS_METHOD" ;;
+    *) false ;;
+esac >/dev/null || URLTOOLS_METHOD=""
 
 if [[ $(whence node) != "" && ( "x$URLTOOLS_METHOD" = "x"  || "x$URLTOOLS_METHOD" = "xnode" ) ]]; then
     alias urlencode='node -e "console.log(encodeURIComponent(process.argv[1]))"'
