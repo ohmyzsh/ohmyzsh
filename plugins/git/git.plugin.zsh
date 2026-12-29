@@ -66,10 +66,11 @@ function git_main_branch() {
   
   # Fallback: try to get the default branch from remote HEAD symbolic refs
   for remote in origin upstream; do
-    ref=$(command git rev-parse --abbrev-ref $remote/HEAD 2>/dev/null)
-    if [[ $ref == $remote/* ]]; then
-      echo ${ref#"$remote/"}; return 0
-    fi
+    ref=$(command git symbolic-ref -q "refs/remotes/$remote/HEAD") || continue
+    [[ $ref == refs/remotes/$remote/* ]] || continue
+    command git show-ref -q --verify "$ref" || continue
+    print -r -- "${ref#refs/remotes/$remote/}"
+    return 0
   done
 
   # If no main branch was found, fall back to master but return error
