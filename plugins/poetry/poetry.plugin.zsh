@@ -31,7 +31,9 @@ function psh {
   if poetry shell --help &>/dev/null; then
     poetry shell "$@"
   else
-    eval "$(poetry env activate)"
+    local activate_cmd
+    activate_cmd=$(poetry env activate) || return
+    eval "$activate_cmd"
   fi
 }
 
