@@ -366,6 +366,9 @@ function _omz::plugin::disable {
 
   # Disable plugins awk script
   local awk_script="
+# An empty list is complete. Leave the rest of its line untouched.
+/^[ \t]*plugins=\([ \t]*\)/ { print; next }
+
 # if plugins=() is in oneline form, substitute disabled plugins and go to next line
 /^[ \t]*plugins=\([^#]+\).*\$/ {
   $awk_subst_plugins

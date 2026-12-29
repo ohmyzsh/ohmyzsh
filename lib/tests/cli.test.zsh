@@ -24,6 +24,9 @@ run_awk() {
   "
     # Disable plugins awk script
     local awk_script="
+  # An empty list is complete. Leave the rest of its line untouched.
+  /^[ \t]*plugins=\([ \t]*\)/ { print; next }
+
   # if plugins=() is in oneline form, substitute disabled plugins and go to next line
   /^[ \t]*plugins=\([^#]+\).*\$/ {
     $awk_subst_plugins
@@ -202,3 +205,13 @@ run_awk_and_test \
   git
   npm
 )"
+
+run_awk_and_test \
+  "it should leave other arrays after an empty plugin list intact" \
+  "git" \
+"plugins=() # git stays in this comment
+other=(git npm)
+plugins=(git npm)" \
+"plugins=() # git stays in this comment
+other=(git npm)
+plugins=(npm)"
