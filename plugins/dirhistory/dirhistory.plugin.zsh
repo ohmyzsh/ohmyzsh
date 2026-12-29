@@ -89,6 +89,12 @@ function dirhistory_back() {
   fi
 
   pop_past d
+  # Skip directories that don't exist anymore, and the one we are in
+  while [[ "" != "$d" && ( ! -d "$d" || "$d" == "$cw" ) ]]; do
+    d=""
+    pop_past d
+  done
+
   if [[ "" != "$d" ]]; then
     dirhistory_cd $d
     push_future $cw
@@ -103,6 +109,12 @@ function dirhistory_forward() {
   local d=""
 
   pop_future d
+  # Skip directories that don't exist anymore, and the one we are in
+  while [[ "" != "$d" && ( ! -d "$d" || "$d" == "$PWD" ) ]]; do
+    d=""
+    pop_future d
+  done
+
   if [[ "" != "$d" ]]; then
     dirhistory_cd $d
     push_past $d
