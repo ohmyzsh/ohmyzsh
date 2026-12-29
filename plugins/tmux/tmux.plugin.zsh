@@ -126,6 +126,9 @@ function _zsh_tmux_plugin_run() {
   if [[ "$ZSH_TMUX_AUTONAME_SESSION" == "true" ]]; then
     # Name the session after the basename of the current directory
     session_name=${PWD##*/}
+    # Replace the characters that are special in tmux targets, like `tds` does below
+    session_name=${session_name//[.:]/_}
+    session_name=${session_name/#[\$@%=]/_}
     # If the current directory is the home directory, name it 'HOME'
     [[ "$PWD" == "$HOME" ]] && session_name="HOME"
     # If the current directory is the root directory, name it 'ROOT'
@@ -134,9 +137,10 @@ function _zsh_tmux_plugin_run() {
       session_name="$ZSH_TMUX_DEFAULT_SESSION_NAME"
   fi
 
-  # Try to connect to an existing session.
+  # Try to connect to an existing session. The leading `=` asks for an exact match:
+  # without it, tmux also accepts any session whose name starts with $session_name.
   if [[ -n "$session_name" ]]; then
-    [[ "$ZSH_TMUX_AUTOCONNECT" == "true" ]] && $tmux_cmd attach $_detached -t "$session_name"
+    [[ "$ZSH_TMUX_AUTOCONNECT" == "true" ]] && $tmux_cmd attach $_detached -t "=$session_name"
   else
     [[ "$ZSH_TMUX_AUTOCONNECT" == "true" ]] && $tmux_cmd attach $_detached
   fi
