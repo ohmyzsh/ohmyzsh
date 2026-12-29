@@ -105,3 +105,16 @@
   assert "${lines[2]}" same_as "gc='git commit'"
   assert "${lines[3]}" same_as "g=git"
 }
+
+@test 'compare alias lengths before escaping dots with --cheaper' {
+  unalias -a
+  alias up="cd .."
+  alias equal="cd .."
+  alias parent="cd .."
+  alias ab="cd ab"
+
+  run alias-finder --cheaper --exact "cd .."
+
+  assert "${#lines[@]}" equals 1
+  assert "${lines[1]}" same_as "up='cd ..'"
+}
