@@ -160,6 +160,24 @@ check_deb_multiple() {
   print -r -- "PASS: deb (multiple archives)"
 }
 
+check_symlink_remove() {
+  local case_dir="$test_dir/symlink"
+  mkdir -p "$case_dir/releases"
+  builtin cd "$case_dir"
+  cp "$test_dir/fixture.tar" releases/app.tar
+  ln -s releases/app.tar latest.tar
+
+  () {
+    emulate -L zsh
+    extract -r latest.tar
+  } || return 1
+
+  cmp "$test_dir/plain" sample.txt
+  [[ ! -L latest.tar && -f releases/app.tar ]] ||
+    { print -u2 -r -- "expected only the archive symlink to be removed"; return 1 }
+  print -r -- "PASS: tar (remove symlink)"
+}
+
 check_failed_remove() {
   local extension=$1
   local case_dir="$test_dir/$extension-failed"
@@ -214,6 +232,7 @@ check_failed_remove() {
   check_deb_extract remove
   check_deb_unexpected_member
   check_deb_multiple
+  check_symlink_remove
   for extension in tar.lzma tar.Z tar.lz4 deb truncated.deb; do
     check_failed_remove "$extension"
   done
