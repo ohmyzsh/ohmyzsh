@@ -15,42 +15,94 @@ _multipass_get_command_list () {
   #   aliases   List available aliases
   #   ...
   #
-  $_comp_command1 --help | sed '1,/Available commands/d' | awk '/^[ \t]*[a-z]+/ { print $1 }'
+  $_comp_command1 --help 2>/dev/null | sed '1,/Available commands/d' | awk '/^[ \t]*[a-z]+/ { print $1 }'
 }
 
-_multipass_get_args_list () {
+_multipass_get_instance_list () {
   # Sample output:
-  # $ multpass help stop
-  # ...
-  # Options:
-  # -h, --help         Display this help
-  # -v, --verbose      Increase logging verbosity. Repeat the 'v' in the short
-  #                     option for more detail. Maximum verbosity is obtained with
-  #                     4 (or more) v's, i.e. -vvvv.
-  # --all              Stop all instances
-  # -t, --time <time>  Time from now, in minutes, to delay shutdown of the
-  #                     instance
-  # -c, --cancel       Cancel a pending delayed shutdown
+  # $ multipass list --format csv
+  # Name,State,IPv4,Release,AllIPv4,Zone,Zone available
+  # workable-poacher,Running,10.2.0.28,Ubuntu 24.04 LTS,"10.2.0.28",zone1,true
+  # old-poacher,Deleted,,Not Available,"",zone1,true
   #
-  # Arguments:
-  # name               Names of instances to stop. If omitted, and without the
-  #                     --all option, 'primary' will be assumed.
-  #
-  local arg_name=$($_comp_command1 help ${words[2]} | sed '1,/Arguments/d' | awk '/^[ \t]*[a-z]+/ { print $1; exit }')
+  # Print the instances that are not deleted. With "deleted", print only the
+  # deleted instances.
+  $_comp_command1 list --format csv 2>/dev/null | awk -F, -v want="$1" '
+    NR == 1 { if ($1 != "Name" || $2 != "State") exit; next }
+    (want == "deleted") == ($2 == "Deleted") { print $1 }'
+}
 
-  case $arg_name in
-    name)
-      # Sample output:
-      # $ multipass list
-      # Name                    State             IPv4             Image
-      # workable-poacher        Running           10.2.0.28        Ubuntu openHAB Home Appliance
-      #
-      $_comp_command1 list | sed '1d' | awk '/^[ \t]*[^ ]+/ { print $1 }'
+_multipass_complete_args () {
+  local cmd=$1
+  local -a args
+
+  # The arguments before the current word: the words after the command that
+  # are not flags. A flag value also counts, so this is a best guess.
+  args=( ${words[${words[(ie)$cmd]}+1,CURRENT-1]:#-*} )
+
+  case $cmd in
+    exec|shell|clone|snapshot)
+      (( $#args )) || compadd $(_multipass_get_instance_list)
     ;;
-    command)
-      _multipass_get_command_list
+    delete|info|restart|start|stop|suspend)
+      compadd $(_multipass_get_instance_list)
+    ;;
+    recover)
+      compadd $(_multipass_get_instance_list deleted)
+    ;;
+    alias)
+      # <instance>:<command>
+      (( $#args )) || [[ $PREFIX == *:* ]] || compadd -S : $(_multipass_get_instance_list)
+    ;;
+    mount)
+      # <source> <instance>[:<path>] ...
+      if (( ! $#args )); then
+        _files -/
+      elif ! compset -P '*:'; then
+        compadd -q -S : $(_multipass_get_instance_list)
+      fi
+    ;;
+    transfer)
+      # [<instance>:]<path> ...
+      if ! compset -P '*:'; then
+        compadd -S : $(_multipass_get_instance_list)
+        _files
+      fi
+    ;;
+    umount)
+      # <instance>[:<path>] ...
+      compset -P '*:' || compadd -q -S : $(_multipass_get_instance_list)
+    ;;
+    help)
+      (( $#args )) || compadd $(_multipass_get_command_list)
     ;;
   esac
+}
+
+_multipass_get_flags_list () {
+  # Sample output:
+  # $ multipass help stop
+  # ...
+  # Options:
+  #   -h, --help         Displays help on commandline options
+  #   ...
+  #   --all              Stop all instances
+  #   -t, --time <time>  Time from now, in minutes, to delay shutdown of the
+  #                      instance
+  #
+  # Read the Options section until the first blank line or header. Keep the
+  # option lines (two spaces, then a dash) and cut the description. Print
+  # only the words that look like a flag, without a "=<value>" part.
+  $_comp_command1 "$@" 2>/dev/null | awk '
+    /^Options:/ { in_options = 1; next }
+    in_options && /^[^ ]|^[ \t\r]*$/ { exit }
+    in_options && /^  -/ {
+      sub(/\r$/, ""); sub(/^  /, ""); sub(/  .*/, ""); gsub(/,/, " ")
+      for (i = 1; i <= NF; i++) {
+        flag = $i; sub(/=.*/, "", flag)
+        if (flag ~ /^--?[A-Za-z][A-Za-z0-9-]*$/) print flag
+      }
+    }'
 }
 
 _multipass () {
@@ -60,12 +112,27 @@ _multipass () {
     '1: :->command'\
     '*: :->args'
 
+  # The command is the first word after `multipass` that is not a flag, so
+  # that global flags such as `-v` can come before it. With no command yet,
+  # complete the command itself.
+  local cmd=${${words[2,CURRENT-1]:#-*}[1]}
+  [[ -z $cmd ]] && state=command
+
   case $state in
     command)
-      compadd $(_multipass_get_command_list)
+      if [[ $PREFIX == -* ]]; then
+        compadd -- $(_multipass_get_flags_list --help)
+      else
+        compadd $(_multipass_get_command_list)
+      fi
     ;;
     *)
-      compadd $(_multipass_get_args_list)
+      # After `--`, a word that starts with a dash is an argument, not a flag.
+      if [[ $PREFIX == -* ]] && (( ! ${${(@)words[1,CURRENT-1]}[(I)--]} )); then
+        compadd -- $(_multipass_get_flags_list help $cmd)
+      else
+        _multipass_complete_args $cmd
+      fi
     ;;
   esac
 }
