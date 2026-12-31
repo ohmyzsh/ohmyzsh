@@ -124,6 +124,7 @@ This option applies to all aliases in your shell.
 | `paqr`  |  `php artisan queue:retry` |
 | `paqt`  |  `php artisan queue:table` |
 | `paqw`  |  `php artisan queue:work` |
+| `paqrs`  |  `php artisan queue:restart` |
 
 ## Modules
 
