@@ -8,7 +8,19 @@ function fzf_setup_using_fzf() {
   autoload -Uz is-at-least
   is-at-least 0.48.0 ${${(s: :)fzf_ver}[1]} || return 1
 
-  eval "$(fzf --zsh)"
+  # `fzf --zsh` prints each script between `### <file> ###` and
+  # `### end: <file> ###` lines, so cut out the disabled ones
+  local fzf_script="$(fzf --zsh)" file
+  if [[ "$DISABLE_FZF_AUTO_COMPLETION" == "true" ]]; then
+    file=completion.zsh
+    fzf_script="${fzf_script/"### $file ###"*"### end: $file ###"}"
+  fi
+  if [[ "$DISABLE_FZF_KEY_BINDINGS" == "true" ]]; then
+    file=key-bindings.zsh
+    fzf_script="${fzf_script/"### $file ###"*"### end: $file ###"}"
+  fi
+
+  eval "$fzf_script"
 }
 
 function fzf_setup_using_base_dir() {
