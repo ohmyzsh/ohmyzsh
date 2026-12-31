@@ -435,7 +435,7 @@ function _omz::plugin::enable {
   fi
 
   # Check that plugin is not in $plugins
-  local -a add_plugins
+  local -aU add_plugins
   for plugin in "$@"; do
     if [[ ${plugins[(Ie)$plugin]} -ne 0 ]]; then
       _omz::log warn "plugin '$plugin' is already enabled."
@@ -470,8 +470,8 @@ function _omz::plugin::enable {
 # add new plugins with proper indent and disable multi flag
 multi == 1 && /^[^#]*\)/ {
   multi=0
-  split(\"$add_plugins\",p,\" \")
-  for (i in p) {
+  count = split(\"$add_plugins\", p, \" \")
+  for (i = 1; i <= count; i++) {
     print indent p[i]
   }
   print \$0
