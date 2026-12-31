@@ -44,7 +44,7 @@ if [[ "$OSTYPE" = darwin* ]]; then
       if [ $timeremaining -gt 720 ]; then
         echo "::"
       else
-        echo "~$((timeremaining / 60)):$((timeremaining % 60))"
+        printf '~%d:%02d\n' $((timeremaining / 60)) $((timeremaining % 60))
       fi
     else
       echo "∞"
