@@ -177,14 +177,17 @@ function gbda() {
 # Copied and modified from James Roeder (jmaroeder) under MIT License
 # https://github.com/jmaroeder/plugin-git/blob/216723ef4f9e8dde399661c39c80bdf73f4076c4/functions/gbda.fish
 function gbds() {
-  local default_branch
+  local default_branch branch merge_base squashed
   default_branch=$(git_main_branch) \
     || default_branch=$(git_develop_branch)
 
   git for-each-ref refs/heads/ "--format=%(refname:short)" | \
     while read branch; do
-      local merge_base=$(git merge-base $default_branch $branch)
-      if [[ $(git cherry $default_branch $(git commit-tree $(git rev-parse $branch\^{tree}) -p $merge_base -m _)) = -* ]]; then
+      # Skip the branch if it can't be compared, e.g. if it has no common history.
+      # Without a commit, `git cherry` would check the current branch instead.
+      merge_base=$(git merge-base $default_branch $branch) || continue
+      squashed=$(git commit-tree $(git rev-parse $branch\^{tree}) -p $merge_base -m _) || continue
+      if [[ $(git cherry $default_branch $squashed) = -* ]]; then
         git branch -D $branch
       fi
     done
