@@ -1,20 +1,21 @@
 alias pjo="pj open"
 
 function pj() {
-  local cmd="cd"
+  local -a cmd
+  cmd=(cd)
   local project="$1"
 
   if [[ "open" == "$project" ]]; then
     shift
     project=$*
-    cmd=${=EDITOR}
+    cmd=(${=EDITOR})
   else
     project=$*
   fi
 
   for basedir ($PROJECT_PATHS); do
     if [[ -d "$basedir/$project" ]]; then
-      $cmd "$basedir/$project"
+      "${cmd[@]}" "$basedir/$project"
       return
     fi
   done
