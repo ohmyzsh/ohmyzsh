@@ -1,7 +1,7 @@
 autoload -Uz is-at-least
 
 # *-magic is known buggy in some versions; disable if so
-if [[ $DISABLE_MAGIC_FUNCTIONS != true ]]; then
+if [[ ${DISABLE_MAGIC_FUNCTIONS-} != true ]]; then
   # anonymous function so the loop variable stays local
   () {
     local d
@@ -24,11 +24,12 @@ setopt long_list_jobs       # show long list format job notifications
 setopt interactivecomments  # recognize comments
 
 # define pager depending on what is available (less or more)
+# env_default returns 3 when it successfully sets a default.
 if (( ${+commands[less]} )); then
-  env_default 'PAGER' 'less'
-  env_default 'LESS' '-R'
+  env_default 'PAGER' 'less' || [[ $? == 3 ]]
+  env_default 'LESS' '-R' || [[ $? == 3 ]]
 elif (( ${+commands[more]} )); then
-  env_default 'PAGER' 'more'
+  env_default 'PAGER' 'more' || [[ $? == 3 ]]
 fi
 
 ## super user alias
