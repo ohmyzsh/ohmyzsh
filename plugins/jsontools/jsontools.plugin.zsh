@@ -93,7 +93,8 @@ print(unquote_plus(sys.stdin.read()))
       ruby -e '
         require "json"
         begin
-          puts !!JSON.parse(STDIN.read); exit(0)
+          JSON.parse(STDIN.read)
+          puts true; exit(0)
         rescue JSON::ParserError
           puts false; exit(1)
         end

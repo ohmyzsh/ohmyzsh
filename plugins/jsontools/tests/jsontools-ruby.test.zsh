@@ -44,6 +44,16 @@ check_output() {
   print -r -- true > "$test_dir/expected"
   check_output is_json 'validate a document'
 
+  for value in false null; do
+    print -rn -- "$value" > "$test_dir/input"
+    print -r -- true > "$test_dir/expected"
+    check_output is_json "accept $value as valid JSON"
+  done
+
+  printf 'false\nnull' > "$test_dir/input"
+  printf 'true\ntrue\n' > "$test_dir/expected"
+  check_output is_ndjson 'validate false and null on separate lines'
+
   print -rn -- '{invalid}' > "$test_dir/input"
   print -r -- false > "$test_dir/expected"
   check_output is_json 'reject invalid JSON' 1
