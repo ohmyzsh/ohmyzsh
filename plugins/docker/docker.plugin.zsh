@@ -75,6 +75,9 @@ zmodload -F zsh/files b:zf_mv
         command cp "${plugin_dir}/completions/_docker" "$ZSH_CACHE_DIR/completions/_docker"
       else
         local TMPPREFIX="$ZSH_CACHE_DIR/completions/._docker"
-        zf_mv -f -- =( command docker completion zsh ) "$ZSH_CACHE_DIR/completions/_docker"
+        () {
+          command docker completion zsh >| "$1" && [[ -s "$1" ]] \
+            && zf_mv -f -- "$1" "$ZSH_CACHE_DIR/completions/_docker"
+        } =(:) || return
   fi
 } "${0:A:h}" &|
