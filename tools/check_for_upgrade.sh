@@ -208,7 +208,7 @@ function handle_update() {
   () {
     emulate -L zsh
 
-    local epoch_target mtime option LAST_EPOCH
+    local epoch_target mtime option next LAST_EPOCH
 
     # Remove lock directory if older than a day
     zmodload zsh/datetime
@@ -284,6 +284,16 @@ function handle_update() {
     printf "[oh-my-zsh] Would you like to update? [Y/n] "
     read -r -k 1 option
     [[ "$option" = $'\n' ]] || echo
+    # More input already queued means this is a command being sent to the shell,
+    # not an answer: give it back to the line editor. A single key followed by
+    # Enter is still an answer.
+    if [[ "$option" != $'\n' ]] && has_typed_input; then
+      read -r -k 1 next
+      if [[ "$next" != $'\n' ]]; then
+        print -rz -- "$option$next"
+        option=
+      fi
+    fi
     case "$option" in
       [yY$'\n']|$'ㅛ') update_ohmyzsh ;;
       [nN]) update_last_updated_file ;&
