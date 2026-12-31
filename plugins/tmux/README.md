@@ -24,7 +24,7 @@ The plugin also supports the following:
 | `tksv`     | tmux kill-server                       | Terminate all running tmux sessions                      |
 | `tl`       | tmux list-sessions                     | Displays a list of running tmux sessions                 |
 | `to`       | tmux new-session -A -s                 | Create or attach to a named tmux session                 |
-| `tmux`     | `_zsh_tmux_plugin_run`                 | Start a new tmux session                                 |
+| `tmux`     | `_zsh_tmux_plugin_run`                 | Attach to an existing session or start a new one         |
 | `tmuxconf` | `${(z)EDITOR:-vim} "$ZSH_TMUX_CONFIG"` | Open .tmux.conf file with an editor.                     |
 | `ts`       | tmux new-session -s                    | Create a new named tmux session                          |
 
@@ -35,11 +35,11 @@ The plugin also supports the following:
 | `ZSH_TMUX_AUTOREFRESH`              | Automatically refresh global environments (default: `false`)                                                                   |
 | `ZSH_TMUX_AUTOSTART`                | Automatically starts tmux (default: `false`)                                                                                   |
 | `ZSH_TMUX_AUTOSTART_ONCE`           | Autostart only if tmux hasn't been started previously (default: `true`)                                                        |
-| `ZSH_TMUX_AUTOCONNECT`              | Automatically connect to a previous session if it exits (default: `true`)                                                      |
+| `ZSH_TMUX_AUTOCONNECT`              | Try to attach before creating a session. If a session name is set, it must match exactly (default: `true`)                     |
 | `ZSH_TMUX_AUTOQUIT`                 | Automatically closes terminal once tmux exits (default: `ZSH_TMUX_AUTOSTART`)                                                  |
 | `ZSH_TMUX_CONFIG`                   | Set the configuration path (default: `$HOME/.tmux.conf`, `$XDG_CONFIG_HOME/tmux/tmux.conf`)                                    |
-| `ZSH_TMUX_DEFAULT_SESSION_NAME`     | Set tmux default session name when autostart is enabled                                                                        |
-| `ZSH_TMUX_AUTONAME_SESSION`         | Automatically name new sessions based on the basename of `$PWD` (default: `false`)                                             |
+| `ZSH_TMUX_DEFAULT_SESSION_NAME`     | Session name for `tmux` without arguments and for autostart. Ignored when `ZSH_TMUX_AUTONAME_SESSION` is `true`                |
+| `ZSH_TMUX_AUTONAME_SESSION`         | Use the current directory name for the session, replacing `.` and `:` with `_` (default: `false`)                              |
 | `ZSH_TMUX_DETACHED`                 | Set the detached mode (default: `false`)                                                                                       |
 | `ZSH_TMUX_FIXTERM`                  | Sets `$TERM` to 256-color term or not based on current terminal support                                                        |
 | `ZSH_TMUX_FIXTERM_WITHOUT_256COLOR` | `$TERM` to use for non 256-color terminals (default: `tmux` if available, `screen` otherwise)                                  |
