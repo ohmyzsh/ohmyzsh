@@ -10,10 +10,10 @@ function copyfile {
   fi
 
   if [[ ! -f "$1" ]]; then
-    echo "Error: '$1' is not a valid file."
+    print -r -- "Error: '$1' is not a valid file."
     return 1
   fi
 
   clipcopy $1 || return 1
-  echo ${(%):-"%B$1%b copied to clipboard."}
+  print -r -- "${(%):-%B}$1${(%):-%b} copied to clipboard."
 }
