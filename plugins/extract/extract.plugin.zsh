@@ -55,6 +55,7 @@ EOF
 
     local success=0
     local file="$1" full_path="${1:A}"
+    local remove_path="${1:a}"
     local extract_dir="${1:t:r}"
 
     # Remove the .tar extension if the file name is .tar.*
@@ -184,7 +185,7 @@ EOF
     esac
 
     (( success = success > 0 ? success : $? ))
-    (( success == 0 && remove_archive == 0 )) && command rm "$full_path"
+    (( success == 0 && remove_archive == 0 )) && command rm "$remove_path"
     shift
 
     # Go back to original working directory
