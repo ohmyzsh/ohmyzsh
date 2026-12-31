@@ -385,6 +385,20 @@ If you have many functions that go well together, you can put them as a `XYZ.plu
 If you would like to override the functionality of a plugin distributed with Oh My Zsh, create a plugin of the
 same name in the `custom/plugins/` directory and it will be loaded instead of the one in `plugins/`.
 
+### Using a Separate Zsh Plugin Manager
+
+Source `oh-my-zsh-env.zsh` before your plugin manager initializes completion
+or loads Oh My Zsh plugins:
+
+```zsh
+source "$HOME/.oh-my-zsh/oh-my-zsh-env.zsh"
+```
+
+Use the path to your checkout. This sets `ZSH`, `ZSH_CUSTOM`, and
+`ZSH_CACHE_DIR` and adds the Oh My Zsh function and completion directories to
+`fpath`. Your plugin manager still loads the plugins and any libraries they
+need, adds plugin directories to `fpath`, and runs `compinit`.
+
 ### Enable GNU ls In macOS And FreeBSD Systems
 
 <a name="enable-gnu-ls"></a>
