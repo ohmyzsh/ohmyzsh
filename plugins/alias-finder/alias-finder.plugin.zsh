@@ -27,13 +27,11 @@ _omz_alias_finder() {
   # format cmd for grep
   ## - replace newlines and multiple spaces with one space
   ## - trim both ends
-  ## - add escaping character to special characters
   setopt localoptions extendedglob
   cmd=${cmd//[[:space:]]##/ }
   cmd=${cmd# }
   cmd=${cmd% }
   local esc_pattern='(#m)[][.\\|$(){}?+*^]' MATCH MBEGIN MEND
-  cmd=${cmd//${~esc_pattern}/\\$MATCH}
 
   if [[ $longer == true ]]; then
     wordEnd="" # remove wordEnd to find longer aliases
@@ -53,7 +51,8 @@ _omz_alias_finder() {
 
   # find with alias and grep, removing last word each time until no more words
   while [[ $cmd != "" ]]; do
-    finder="'?$cmd$wordEnd"
+    # Escape only the search pattern so --cheaper counts the original characters.
+    finder="'?${cmd//${~esc_pattern}/\\$MATCH}$wordEnd"
 
     # make filter to find only shorter results than current cmd
     if [[ $cheaper == true ]]; then
