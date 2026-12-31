@@ -73,7 +73,7 @@ tlz (tar.lzma), txz (tar.xz), tZ (tar.Z), xz, Z, zip, and zst."
     tZ|tar.Z)     tar -cvZf                   "${output}"   "${@}" ;;
     xz)           xz -vc -T0                  "${@}" > "${output}" ;;
     Z)            compress -vcf               "${@}" > "${output}" ;;
-    zip)          zip -rull                   "${output}"   "${@}" ;;
+    zip)          zip -r                      "${output}"   "${@}" ;;
     zst)          zstd -c -T0                 "${@}" > "${output}" ;;
     *) print -u2 -- "$usage"; return 1 ;;
   esac
