@@ -95,25 +95,35 @@ function fzf_setup_using_debian() {
       key_bindings="${PREFIX}/share/fzf/key-bindings.zsh"
       ;;
     *)
-      if [[ ! -d /usr/share/doc/fzf/examples ]]; then
+      local prefix=/usr
+      local fzf_prefix="${commands[fzf]:h:h}"
+      local examples="$fzf_prefix/share/doc/fzf/examples"
+      # Relocated Debian packages can keep the shell scripts next to the
+      # executable's prefix (for example, /var/jb/usr on rootless iOS).
+      if [[ "$fzf_prefix" = /* && -r "$examples/key-bindings.zsh" ]] \
+        && [[ -r "$examples/completion.zsh" || -r "$fzf_prefix/share/zsh/vendor-completions/_fzf" ]]; then
+        prefix="$fzf_prefix"
+      fi
+      examples="$prefix/share/doc/fzf/examples"
+      if [[ ! -d "$examples" ]]; then
         # fzf not installed
         return 1
       fi
       # Determine completion file path: first bullseye/sid, then buster/stretch
-      completions="/usr/share/doc/fzf/examples/completion.zsh"
-      [[ -f "$completions" ]] || completions="/usr/share/zsh/vendor-completions/_fzf"
-      key_bindings="/usr/share/doc/fzf/examples/key-bindings.zsh"
+      completions="$examples/completion.zsh"
+      [[ -r "$completions" ]] || completions="$prefix/share/zsh/vendor-completions/_fzf"
+      key_bindings="$examples/key-bindings.zsh"
       ;;
   esac
 
   # Auto-completion
   if [[ -o interactive && "$DISABLE_FZF_AUTO_COMPLETION" != "true" ]]; then
-    source $completions 2> /dev/null
+    source "$completions" 2> /dev/null
   fi
 
   # Key bindings
   if [[ ! "$DISABLE_FZF_KEY_BINDINGS" == "true" ]]; then
-    source $key_bindings
+    source "$key_bindings"
   fi
 
   return 0
