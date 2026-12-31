@@ -46,6 +46,31 @@ check_extract() {
   print -r -- "PASS: $extension ($mode)"
 }
 
+check_unwritable_destination() {
+  local case_dir="$test_dir/unwritable-destination"
+  mkdir -p "$case_dir/target dir"
+  cp "$test_dir/fixture.tar" "$case_dir/sample.tar"
+  builtin cd "$case_dir"
+  chmod a-w 'target dir'
+  if [[ -w 'target dir' ]]; then
+    print -r -- 'SKIP: destination permissions are not enforced'
+    return 0
+  fi
+
+  print -r -- 'keep me' > sample.txt
+  local rc=0
+  () {
+    emulate -L zsh
+    extract -r -t 'target dir' sample.tar
+  } || rc=$?
+
+  [[ $(<sample.txt) == 'keep me' && -f sample.tar && $PWD == "$case_dir" ]] ||
+    { print -u2 -r -- 'extract clobbered files or changed folders'; return 1 }
+  (( rc != 0 )) ||
+    { print -u2 -r -- 'extract accepted an unwritable destination'; return 1 }
+  print -r -- 'PASS: unwritable destination'
+}
+
 # Extracting a .deb must place the control members directly in <name>/control
 # and the data members directly in <name>/data, whatever their member count.
 check_deb_extract() {
@@ -204,6 +229,7 @@ check_failed_remove() {
   tar -cf "$test_dir/fixture.tar" -C "$test_dir" sample.txt
   lzma -c "$test_dir/fixture.tar" > "$test_dir/fixture.tar.lzma"
 
+  check_unwritable_destination
   for extension in lzma Z tar.lzma lz4; do
     for mode in default target remove; do
       check_extract "$extension" "$mode"
