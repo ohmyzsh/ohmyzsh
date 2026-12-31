@@ -26,8 +26,8 @@ plugins=(... git-flow)
 | `gflh`    | `git flow hotfix`                         | List existing hotfix branches                  |
 | `gflhf`   | `git flow hotfix finish`                  | Finish hotfix: `gflhf <version>`               |
 | `gflhfc`  | `gflhf ${$(git_current_branch)#hotfix/}`  | Finish current hotfix                          |
-| `gflhp`   | `git flow hotfix publish`                 | Publish hostfix: `gflhp <version>`             |
-| `gflhpc`  | `gflhp ${$(git_current_branch)#hotfix/}`  | Finish current hotfix                          |
+| `gflhp`   | `git flow hotfix publish`                 | Publish hotfix: `gflhp <version>`              |
+| `gflhpc`  | `gflhp ${$(git_current_branch)#hotfix/}`  | Publish current hotfix                         |
 | `gflhs`   | `git flow hotfix start`                   | Start a new hotfix: `gflhs <version>`          |
 | `gfli`    | `git flow init`                           | Initialize git-flow repository                 |
 | `gflr`    | `git flow release`                        | List existing release branches                 |
