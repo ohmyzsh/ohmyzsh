@@ -12,5 +12,5 @@ plugins=(... cakephp3)
 | Alias     | Command                       |
 |-----------|-------------------------------|
 | c3        | `bin/cake`                    |
-| c3cache   | `bin/cake orm_cache clear`    |
+| c3cache   | `bin/cake schema_cache clear` |
 | c3migrate | `bin/cake migrations migrate` |
