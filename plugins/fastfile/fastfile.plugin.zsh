@@ -25,11 +25,11 @@ function fastfile() {
     file=$(readlink -f "$2")
 
     test "$1" || 1="$(basename "$file")"
-    name=$(echo "$1" | tr " " "_")
+    name=$(print -r -- "$1" | tr " " "_")
 
 
     mkdir -p "${fastfile_dir}"
-    echo "$file" > "$(fastfile_resolv "$name")"
+    print -r -- "$file" > "$(fastfile_resolv "$name")"
 
     fastfile_sync
     fastfile_print "$name"
@@ -44,7 +44,7 @@ function fastfile() {
 #   The path to the shortcut file
 #
 function fastfile_resolv() {
-    echo "${fastfile_dir}/${1}"
+    print -r -- "${fastfile_dir}/${1}"
 }
 
 #
@@ -68,7 +68,7 @@ function fastfile_get() {
 #    Name and value of the shortcut
 #
 function fastfile_print() {
-    echo "${fastfile_var_prefix}${1} -> $(fastfile_get "$1")"
+    print -r -- "${fastfile_var_prefix}${1} -> $(fastfile_get "$1")"
 }
 
 #
@@ -80,10 +80,10 @@ function fastfile_print() {
 function fastfile_ls() {
     for f in "${fastfile_dir}"/*(N); do
         file=$(basename "$f") # To enable simpler handling of spaces in file names
-        varkey=$(echo "$file" | tr " " "_")
+        varkey=$(print -r -- "$file" | tr " " "_")
 
         # Special format for columns
-        echo "${fastfile_var_prefix}${varkey}|->|$(fastfile_get "$file")"
+        print -r -- "${fastfile_var_prefix}${varkey}|->|$(fastfile_get "$file")"
     done | column -t -s "|"
 }
 
@@ -107,7 +107,7 @@ function fastfile_rm() {
 function fastfile_sync() {
     for f in "${fastfile_dir}"/*(N); do
         file=$(basename "$f") # To enable simpler handling of spaces in file names
-        varkey=$(echo "$file" | tr " " "_")
+        varkey=$(print -r -- "$file" | tr " " "_")
 
         alias -g "${fastfile_var_prefix}${varkey}"="'$(fastfile_get "$file")'"
     done
