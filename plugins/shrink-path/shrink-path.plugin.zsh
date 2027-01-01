@@ -164,6 +164,7 @@ shrink_path () {
                 }
                 for dir in $tree; {
                         if (( lastfull && $#tree <= lastfull )) {
+                                (( quote )) && tree=("${(@q)tree}")
                                 result+="/${(j:/:)tree[@]}"
                                 break
                         }
