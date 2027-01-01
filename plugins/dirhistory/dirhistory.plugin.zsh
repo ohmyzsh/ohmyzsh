@@ -179,7 +179,11 @@ function dirhistory_up() {
 
 # Move down in hierarchy
 function dirhistory_down() {
-  cd "$(find . -mindepth 1 -maxdepth 1 -type d | sort -n | head -n 1)" || return 1
+  local child
+  child="$(find . -mindepth 1 -maxdepth 1 -type d | sort -n | head -n 1)"
+  # cd "" still runs chpwd hooks and clears forward history.
+  [[ -n "$child" ]] || return 0
+  cd "$child" || return 1
 }
 
 
