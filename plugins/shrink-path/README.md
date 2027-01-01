@@ -29,11 +29,11 @@ Option        Result
 -s|--short    /h/m/f/b/q
 -t|--tilde    ~/f o/ba/q
 -f|--fish     ~/f/b/quux
--g|--glob     /h*/m*/f o*/ba*/q*
+-g|--glob     /h*/me/f o*/bar/q*
 -3            /hom/me/f o/bar/quu
--e '$' -3     /hom$/me/f o$/bar/quu$
+-e '$' -3     /ho$/me/f o$/bar/qu$
 -q            /h/m/f\ o/ba/q
--g -q         /h*/m*/f\ o*/ba*/q*
+-g -q         /h*/me/f\ o*/bar/q*
 -x            /home/me/foo/bar/quux
 ```
 
