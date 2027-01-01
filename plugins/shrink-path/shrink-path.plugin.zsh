@@ -152,7 +152,7 @@ shrink_path () {
                         [[ $dir == ${nameddirs[$part]}(/*|) ]] && dir=${dir/#${nameddirs[$part]}/\~$part}
                 }
         }
-        (( tilde )) && dir=${dir/#$HOME/\~}
+        (( tilde )) && [[ $dir == $HOME(/*|) ]] && dir=${dir/#$HOME/\~}
         tree=(${(s:/:)dir})
         (
                 if [[ $tree[1] == \~* ]] {
