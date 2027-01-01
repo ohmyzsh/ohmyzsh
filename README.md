@@ -600,7 +600,7 @@ from our contributors, it wouldn't be so awesome.
 Thank you so much!
 
 <a href="https://github.com/ohmyzsh/ohmyzsh/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=ohmyzsh/ohmyzsh" width="100%"/>
+  <img alt="View all Oh My Zsh contributors on GitHub" src="https://contrib.rocks/image?repo=ohmyzsh/ohmyzsh" width="100%"/>
 </a>
 
 ## Follow Us
