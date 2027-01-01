@@ -357,7 +357,7 @@ function git_prompt_behind() {
 
 # Outputs if current branch exists on remote or not
 function git_prompt_remote() {
-  if [[ -n "$(__git_prompt_git show-ref origin/$(git_current_branch) 2> /dev/null)" ]]; then
+  if __git_prompt_git show-ref --verify --quiet "refs/remotes/origin/$(git_current_branch)" 2> /dev/null; then
     echo "$ZSH_THEME_GIT_PROMPT_REMOTE_EXISTS"
   else
     echo "$ZSH_THEME_GIT_PROMPT_REMOTE_MISSING"
