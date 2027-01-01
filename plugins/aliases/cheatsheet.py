@@ -56,7 +56,7 @@ def pretty_print(cheatsheet, wfilter, group_list=None, groups_only=False):
         if not wfilter:
             pretty_print_group(key, aliases, wfilter, groups_only)
         else:
-            pretty_print_group(key, [ alias for alias in aliases if alias[0].find(wfilter)>-1 or alias[1].find(wfilter)>-1], wfilter)
+            pretty_print_group(key, [ alias for alias in aliases if alias[0].find(wfilter)>-1 or alias[1].find(wfilter)>-1], wfilter, groups_only)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Pretty print aliases.", prog="als")
