@@ -140,11 +140,14 @@ check_deb_unexpected_member() {
   )
 
   builtin cd "$case_dir"
+  local rc=0
   () {
     emulate -L zsh
     extract "$case_dir/pkg.deb"
-  } || return 1
+  } || rc=$?
 
+  (( rc != 0 )) ||
+    { print -u2 -r -- "deb-unexpected: extract returned 0"; return 1 }
   [[ -f "$case_dir/pkg/data/usr/bin/app" ]] ||
     { print -u2 -r -- "deb-unexpected: known members were not extracted"; return 1 }
   [[ -f "$case_dir/pkg/control.tar.weird" && -f "$case_dir/pkg/data.tar.gz" &&
@@ -205,16 +208,61 @@ check_failed_remove() {
   fi
 
   builtin cd "$case_dir"
+  local rc=0
   () {
     emulate -L zsh
     extract -r "$archive"
-  } || return 1
+  } || rc=$?
 
+  (( rc != 0 )) ||
+    { print -u2 -r -- "$extension: extract returned 0 after a failed extraction"; return 1 }
   [[ $PWD == */$extension-failed ]] ||
     { print -u2 -r -- "$extension: working directory changed"; return 1 }
   [[ -f $archive ]] ||
     { print -u2 -r -- "$extension: archive removed after a failed extraction"; return 1 }
   print -r -- "PASS: $extension (failed remove)"
+}
+
+# A failure must not stop the remaining archives, nor be hidden by them.
+check_failed_first() {
+  local first=$1
+  local case_dir="$test_dir/failed-first-$first"
+  mkdir -p "$case_dir"
+  builtin cd "$case_dir"
+  print -r -- "not an archive" > broken.tar
+  cp "$test_dir/fixture.tar" good.tar
+
+  local rc=0
+  () {
+    emulate -L zsh
+    extract "$first" good.tar
+  } || rc=$?
+
+  cmp "$test_dir/plain" sample.txt
+  (( rc != 0 )) ||
+    { print -u2 -r -- "extract returned 0 after failing to extract $first"; return 1 }
+  print -r -- "PASS: $first before a valid archive"
+}
+
+# Info-ZIP exits with 1 for a .crx file, although it extracts all of it.
+check_crx() {
+  local case_dir="$test_dir/crx"
+  mkdir -p "$case_dir"
+  builtin cd "$case_dir"
+  zip -qj body.zip "$test_dir/sample.txt"
+  { printf 'Cr24\003\000\000\000\004\000\000\000head'; cat body.zip } > sample.crx
+  rm body.zip
+
+  local rc=0
+  () {
+    emulate -L zsh
+    extract sample.crx
+  } || rc=$?
+
+  (( rc == 0 )) ||
+    { print -u2 -r -- "crx: extract returned $rc for a valid archive"; return 1 }
+  cmp "$test_dir/plain" sample.txt
+  print -r -- "PASS: crx"
 }
 
 {
@@ -243,6 +291,13 @@ check_failed_remove() {
   for extension in tar.lzma tar.Z tar.lz4 deb truncated.deb; do
     check_failed_remove "$extension"
   done
+  check_failed_first broken.tar
+  check_failed_first missing.tar
+  if (( $+commands[zip] && $+commands[unzip] )); then
+    check_crx
+  else
+    print 'SKIP: crx (zip or unzip not found)'
+  fi
   print 'All extract compressed-file tests passed.'
 } always {
   builtin cd "$original_dir"
