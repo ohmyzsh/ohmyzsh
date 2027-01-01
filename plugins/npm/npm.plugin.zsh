@@ -85,8 +85,9 @@ npm_toggle_install_uninstall() {
   do
     case "$line" in
       "npm uninstall"*)
+        # Move the cursor first, as ZLE clamps it when BUFFER gets shorter
+        (( CURSOR = CURSOR - 2 )) # uninstall -> install: 2 chars removed
         BUFFER="${line/npm uninstall/npm install}"
-        (( CURSOR = CURSOR + 2 )) # uninstall -> install: 2 chars removed
         ;;
       "npm install"*)
         BUFFER="${line/npm install/npm uninstall}"
