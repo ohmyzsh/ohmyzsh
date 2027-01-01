@@ -402,12 +402,19 @@ setup_zshrc() {
 
   echo "${FMT_GREEN}Using the Oh My Zsh template file and adding it to $zdot/.zshrc.${FMT_RESET}"
 
-  # Modify $ZSH variable in .zshrc directory to use the literal $ZDOTDIR or $HOME
+  # Match literal directory prefixes, even when they contain pattern characters.
   omz="$ZSH"
   if [ -n "$ZDOTDIR" ] && [ "$ZDOTDIR" != "$HOME" ]; then
-    omz=$(echo "$omz" | sed "s|^$ZDOTDIR/|\$ZDOTDIR/|")
+    case "$omz" in
+      "$ZDOTDIR"/*) omz="\$ZDOTDIR/${omz#"$ZDOTDIR"/}" ;;
+    esac
   fi
-  omz=$(echo "$omz" | sed "s|^$HOME/|\$HOME/|")
+  case "$omz" in
+    "$HOME"/*) omz="\$HOME/${omz#"$HOME"/}" ;;
+  esac
+
+  # Escape the replacement text for the template substitution below.
+  omz=$(printf '%s\n' "$omz" | sed 's/[\\&|]/\\&/g')
 
   sed "s|^export ZSH=.*$|export ZSH=\"${omz}\"|" "$ZSH/templates/zshrc.zsh-template" > "$zdot/.zshrc-omztemp"
   mv -f "$zdot/.zshrc-omztemp" "$zdot/.zshrc"
