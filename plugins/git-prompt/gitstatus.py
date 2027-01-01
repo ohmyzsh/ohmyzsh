@@ -73,7 +73,7 @@ for st in status:
     elif st[0] == '?' and st[1] == '?':
         untracked.append(st)
     else:
-        if st[1] == 'M':
+        if st[1] in ('M', 'T'):
             changed.append(st)
         if st[1] == 'D':
             deleted.append(st)
