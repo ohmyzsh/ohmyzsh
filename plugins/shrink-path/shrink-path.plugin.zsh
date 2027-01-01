@@ -135,7 +135,7 @@ shrink_path () {
                 shift
         done
 
-        typeset -i elllen=${#ellipsis}
+        typeset -i ellen=${#ellipsis}
         typeset -a tree expn
         typeset result part dir=${1-$PWD}
         typeset -i i
@@ -167,7 +167,7 @@ shrink_path () {
                                 result+="/${(j:/:)tree[@]}"
                                 break
                         }
-                        expn=(a b)
+                        expn=(/ /) # never equal to a directory name
                         part=''
                         i=0
                         until [[ $i -gt 99 || ( $i -ge $((length - ellen)) || $dir == $part ) && ( (( ${#expn} == 1 )) || $dir = $expn ) ]]; do
