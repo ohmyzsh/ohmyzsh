@@ -10,7 +10,8 @@ export MARKPATH=$HOME/.marks
 
 
 jump() {
-	local markpath="$(readlink $MARKPATH/$1)" || {echo "No such mark: $1"; return 1}
+	local markpath
+	markpath="$(readlink "$MARKPATH/$1")" || {echo "No such mark: $1"; return 1}
 	builtin cd "$markpath" 2>/dev/null || {echo "Destination does not exist for mark [$1]: $markpath"; return 2}
 }
 
