@@ -46,9 +46,11 @@ EOF
   done
 
   local pwd="$PWD"
+  local ret=0
   while (( $# > 0 )); do
     if [[ ! -f "$1" ]]; then
       echo "extract: '$1' is not a valid file" >&2
+      ret=1
       shift
       continue
     fi
@@ -190,6 +192,10 @@ EOF
     # Go back to original working directory
     builtin cd -q "$pwd"
 
+    # Remember the failure, but still extract the remaining archives. Info-ZIP
+    # exits with 1 for every valid .crx file, because of its extra header
+    [[ $success == 0 || ( $success == 1 && "${file:l}" == *.crx ) ]] || ret=1
+
     # If content of extract dir is a single directory, move its contents up
     # Glob flags:
     # - D: include files starting with .
@@ -218,6 +224,8 @@ EOF
       fi
     elif [[ ${#content} -eq 0 ]]; then
       command rmdir "$extract_dir"
-    fi
+    fi || ret=1
   done
+
+  return $ret
 }
