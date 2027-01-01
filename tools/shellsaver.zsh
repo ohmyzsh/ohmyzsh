@@ -7,7 +7,8 @@
   unsetopt multibyte
 
   integer tick=0 width=96 height=28 resized=1 active=0 seconds_limit=0
-  integer mono=0 snapshot=0 scene_selected=0
+  integer mono=0 snapshot=0 scene_selected=0 alt_screen=0
+  integer color_count=0
   local saved_tty='' key='' blank='' result='' scene=''
   local -a canvas inks palette
 
@@ -33,7 +34,8 @@ Any key returns to the shell. Ctrl-C also exits safely.
 --seconds N     Exit automatically after 1-3600 seconds.
 --snapshot      Print a still at 96 columns x 28 rows (no terminal needed).
 
-Requires Zsh 5.8+, stty, and an xterm-compatible terminal with an alternate screen.
+Requires Zsh 5.8+, stty, and a terminal in interactive mode.
+Uses the alternate screen when the terminal provides both screen capabilities.
 Nothing is installed or enabled automatically.'
   }
   case "${1-}" in
@@ -550,17 +552,16 @@ Nothing is installed or enabled automatically.'
   fi
   zmodload zsh/terminfo || exit 1
   zmodload zsh/datetime || exit 1
-  local capability
-  for capability in smcup rmcup home clear civis cnorm sgr0 el; do
-    if [[ -z ${terminfo[$capability]} ]]; then
-      print -u2 -r -- "omz shellsaver: terminal lacks $capability; try --snapshot"
-      exit 1
-    fi
-  done
 
-  if (( mono || ${+NO_COLOR} || ${terminfo[colors]:-0} < 8 )); then
+  if [[ -n ${terminfo[smcup]} && -n ${terminfo[rmcup]} ]]; then
+    alt_screen=1
+  fi
+
+  color_count=${terminfo[colors]:-0}
+
+  if (( mono || ${+NO_COLOR} || color_count < 8 )); then
     palette=( '' '' '' '' '' '' '' '' '' )
-  elif (( ${terminfo[colors]} >= 256 )); then
+  elif (( color_count >= 256 )); then
     palette=( $'\e[38;5;60m' $'\e[38;5;159m' $'\e[38;5;183m'
               $'\e[38;5;222m' $'\e[38;5;210m' $'\e[38;5;230m'
               $'\e[38;5;72m' $'\e[38;5;110m' $'\e[38;5;137m' )
@@ -571,13 +572,13 @@ Nothing is installed or enabled automatically.'
 
   # Match the updater's exact truecolor and 256-color rainbow. The other
   # scenes retain their own palettes, and monochrome always takes precedence.
-  if [[ $scene == logo ]] && (( !mono && !${+NO_COLOR} && ${terminfo[colors]:-0} >= 8 )); then
+  if [[ $scene == logo ]] && (( !mono && !${+NO_COLOR} && color_count >= 8 )); then
     local -a rainbow
     if [[ $COLORTERM == (truecolor|24bit) || $TERM == (iterm|tmux-truecolor|linux-truecolor|xterm-truecolor|screen-truecolor) ]]; then
       rainbow=( $'\e[38;2;255;0;0m' $'\e[38;2;255;97;0m' $'\e[38;2;247;255;0m'
                 $'\e[38;2;0;255;30m' $'\e[38;2;77;0;255m' $'\e[38;2;168;0;255m'
                 $'\e[38;2;245;0;172m' )
-    elif (( ${terminfo[colors]} >= 256 )); then
+    elif (( color_count >= 256 )); then
       rainbow=( $'\e[38;5;196m' $'\e[38;5;202m' $'\e[38;5;226m'
                 $'\e[38;5;082m' $'\e[38;5;021m' $'\e[38;5;093m' $'\e[38;5;163m' )
     else
@@ -591,10 +592,13 @@ Nothing is installed or enabled automatically.'
 
   _zshell_cleanup() {
     # Ignore handled signals throughout restoration, including in child stty.
-    # Keep active set until both the screen and terminal modes are restored.
     trap '' INT TERM HUP QUIT TSTP WINCH
     (( active )) || return 0
-    print -rn -- "${terminfo[sgr0]}${terminfo[cnorm]}${terminfo[rmcup]}"
+    local restore=${terminfo[sgr0]}${terminfo[cnorm]}
+    if (( alt_screen )); then
+      restore+=${terminfo[rmcup]}
+    fi
+    print -rn -- "$restore"
     command stty "$saved_tty" 2>/dev/null
     active=0
   }
@@ -605,7 +609,6 @@ Nothing is installed or enabled automatically.'
     local -a size=( ${=dimensions} )
     (( ${#size} == 2 && size[1] > 0 && size[2] > 1 )) || return 1
     height=$size[1] width=$((size[2]-1))
-    # Very large terminals retain a calm, bounded scene in the top-left corner.
     (( width > 180 )) && width=180
     (( height > 55 )) && height=55
     resized=0
@@ -627,7 +630,11 @@ Nothing is installed or enabled automatically.'
   {
     active=1
     command stty -echo -icanon -ixon min 1 time 0 || exit 1
-    print -rn -- "${terminfo[smcup]}${terminfo[civis]}"
+    if (( alt_screen )); then
+      print -rn -- "${terminfo[smcup]}${terminfo[civis]}"
+    else
+      print -rn -- "${terminfo[civis]}"
+    fi
     float started=$EPOCHREALTIME deadline wait_for next_size_check=0
     while true; do
       # Zsh can defer WINCH while a timed read is active. Poll at 2 Hz as well.
