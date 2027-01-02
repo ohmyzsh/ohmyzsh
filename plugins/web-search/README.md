@@ -75,7 +75,7 @@ Also there are aliases for bang-searching DuckDuckGo:
 
 ### Custom search engines
 
-If you want to add other search contexts to the plugin, you can use the `$ZSH_WEB_SEARCH_ENGINES` variable.
+If you want to add or replace search contexts in the plugin, you can use the `$ZSH_WEB_SEARCH_ENGINES` variable.
 Set it before Oh My Zsh is sourced, with the following format:
 
 ```zsh
@@ -94,3 +94,12 @@ ZSH_WEB_SEARCH_ENGINES=(reddit "https://www.reddit.com/search/?q=")
 
 These custom search engines will also be turned to aliases, so you can both do `web_search reddit <query>` or
 `reddit <query>`.
+
+If `<context>` is already in the plugin, your URL replaces the default one. For example, to use Google UK:
+
+```zsh
+ZSH_WEB_SEARCH_ENGINES=(google "https://www.google.co.uk/search?q=")
+```
+
+Aliases of a replaced context use the new URL too. For example, replacing `duckduckgo` also changes `ddg` and
+the bang-searching aliases.

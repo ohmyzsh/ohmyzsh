@@ -6,7 +6,6 @@ function web_search() {
   # define search engine URLS
   typeset -A urls
   urls=(
-    $ZSH_WEB_SEARCH_ENGINES
     google          "https://www.google.com/search?q="
     bing            "https://www.bing.com/search?q="
     brave           "https://search.brave.com/search?q="
@@ -43,6 +42,8 @@ function web_search() {
     ppai            "https://www.perplexity.ai/search/new?q="
     rscrate         "https://crates.io/search?q="
     rsdoc           "https://docs.rs/releases/search?query="
+    # keep last, so custom engines override the ones above
+    $ZSH_WEB_SEARCH_ENGINES
   )
 
   # check whether the search engine is supported
