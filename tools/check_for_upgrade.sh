@@ -41,7 +41,8 @@ fi
   local LAST_EPOCH EXIT_STATUS ERROR epoch_target
   zmodload zsh/datetime
   source "${ZSH_CACHE_DIR}/.zsh-update" 2>/dev/null || return 1
-  [[ -n "$LAST_EPOCH" && -z "$EXIT_STATUS" ]] || return 1
+  [[ -n "$LAST_EPOCH" ]] || return 1
+  [[ -z "$EXIT_STATUS" || "$update_mode" != background-alpha ]] || return 1
   zstyle -s ':omz:update' frequency epoch_target || epoch_target=${UPDATE_ZSH_DAYS:-13}
   (( ( EPOCHSECONDS / 60 / 60 / 24 - LAST_EPOCH ) < epoch_target ))
 } && {
@@ -163,13 +164,16 @@ function update_ohmyzsh() {
     verbose_mode=silent
   fi
 
-  if [[ "$update_mode" != background-alpha ]] \
-    && LANG= ZSH="$ZSH" command zsh -f "$ZSH/tools/upgrade.sh" -i -v $verbose_mode -c $cooldown_days; then
+  local exit_status error
+
+  # Foreground updates show their own errors, so there is no result to save
+  if [[ "$update_mode" != background-alpha ]]; then
+    LANG= ZSH="$ZSH" command zsh -f "$ZSH/tools/upgrade.sh" -i -v $verbose_mode -c $cooldown_days
+    exit_status=$?
     update_last_updated_file
-    return $?
+    return $exit_status
   fi
 
-  local exit_status error
   if error=$(LANG= ZSH="$ZSH" command zsh -f "$ZSH/tools/upgrade.sh" -i -v silent -c $cooldown_days 2>&1); then
     update_last_updated_file 0 "Update successful"
   else
