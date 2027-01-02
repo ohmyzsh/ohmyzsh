@@ -51,6 +51,14 @@ check_output() {
   print -r -- '--version' > "$test_dir/expected"
   check_output urlencode_json 'encode input that starts with --'
 
+  printf '%s\r\n%s' '{"a":1}' ' [2] ' > "$test_dir/input"
+  print -rl -- '%7B%22a%22%3A1%7D' '%20%5B2%5D%20' > "$test_dir/expected"
+  check_output urlencode_ndjson 'encode records without their line endings'
+
+  cp "$test_dir/expected" "$test_dir/input"
+  print -rl -- '{"a":1}' ' [2] ' > "$test_dir/expected"
+  check_output urldecode_ndjson 'decode one record per line'
+
   print -rn -- '{invalid}' > "$test_dir/input"
   print -r -- false > "$test_dir/expected"
   check_output is_json 'reject invalid JSON' 1
