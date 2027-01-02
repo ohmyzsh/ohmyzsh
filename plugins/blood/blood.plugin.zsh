@@ -83,6 +83,7 @@ _blood() {
           'graph:Show the dependency graph'
         )
         _describe -t commands 'pkg command' subcommands
+        return
         ;;
       toolchain)
         subcommands=(
@@ -92,20 +93,20 @@ _blood() {
           'use:Select a compiler version for this project'
         )
         _describe -t commands 'toolchain command' subcommands
+        return
         ;;
       cache)
         subcommands=('prune:Remove old cache entries')
         _describe -t commands 'cache command' subcommands
-        ;;
-      *)
-        opts=("${global_opts[@]}")
-        _arguments -s -S "${opts[@]}" '*:argument:_files'
+        return
         ;;
     esac
-    return
   fi
 
-  local subcommand=${words[cmd_index+1]}
+  local subcommand=''
+  if (( CURRENT > cmd_index + 1 )); then
+    subcommand=${words[cmd_index+1]}
+  fi
   opts=("${global_opts[@]}")
   case $cmd in
     check)
