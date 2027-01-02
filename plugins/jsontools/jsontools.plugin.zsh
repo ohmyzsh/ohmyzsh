@@ -113,7 +113,8 @@ unset JSONTOOLS_METHOD
 
 function {pp,is,urlencode,urldecode}_ndjson() {
   local json jsonfunc="${0//ndjson/json}"
-  while read -r json || [[ -n "$json" ]]; do
-    $jsonfunc <<< "$json"
+  while IFS= read -r json || [[ -n "$json" ]]; do
+    # Keep LF and CRLF record separators out of the URL payload.
+    print -rn -- "${json%$'\r'}" | $jsonfunc
   done
 }
